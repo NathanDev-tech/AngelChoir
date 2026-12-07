@@ -1,0 +1,41 @@
+# render.yaml — Infrastructure as Code cho Render.com
+# Tài liệu: https://render.com/docs/yaml-spec
+#
+# Deploy:
+#   1. Push repo lên GitHub
+#   2. Vào Render Dashboard → New → Blueprint → chọn repo này
+#   3. Điền các biến môi trường bí mật trong Dashboard (xem .env.example)
+
+services:
+  - type: web
+    name: angel-choir-api
+    runtime: docker
+    rootDir: .
+    dockerfilePath: ./Dockerfile
+
+    # Render tự động gán PORT — entrypoint.sh sẽ dùng giá trị này
+    # KHÔNG hardcode port ở đây
+
+    # Health check — Render gọi endpoint này để xác nhận service sống
+    healthCheckPath: /api/health
+
+    # Scale tối thiểu cho free tier
+    plan: free
+
+    # Biến môi trường KHÔNG bí mật (khai báo ở đây)
+    # Biến bí mật (DATABASE_URL, JWT_SECRET, SUPABASE_*) → điền trực tiếp
+    # trên Render Dashboard để không lưu vào git
+    envVars:
+      - key: APP_DEBUG
+        value: "false"
+
+      - key: CORS_ORIGINS
+        # Thêm domain frontend của bạn vào đây sau khi deploy
+        value: "https://your-frontend.onrender.com,http://localhost:5173"
+
+      # ── Các biến SAU đây phải điền trên Render Dashboard ──────────
+      # DATABASE_URL      (Supabase connection string)
+      # SUPABASE_URL      (https://<project>.supabase.co)
+      # SUPABASE_ANON_KEY (sb_publishable_...)
+      # JWT_SECRET        (chuỗi ngẫu nhiên >= 32 ký tự)
+      # DB_SSLMODE        require (mặc định)

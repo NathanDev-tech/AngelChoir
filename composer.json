@@ -1,0 +1,29 @@
+{
+    "name": "angel-choir/api",
+    "description": "Ca Đoàn Thiên Thần — RESTful Web API",
+    "type": "project",
+    "license": "ISC",
+    "require": {
+        "php": "^8.2",
+        "firebase/php-jwt": "*",
+        "ext-pdo": "*",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/package-versions-deprecated": true
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "AngelChoir\\": "src/"
+        }
+    }
+}

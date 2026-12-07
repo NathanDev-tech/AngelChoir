@@ -1,0 +1,50 @@
+services:
+
+  # ── PostgreSQL (dùng khi chạy local không điền DATABASE_URL) ──
+  db:
+    image: postgres:16-alpine
+    container_name: angel-choir-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       choirdb
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d choirdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── PHP + Apache ──────────────────────────────────────────────
+  app:
+    build: .
+    container_name: angel-choir-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file: .env
+    volumes:
+      # Mount live source để cập nhật giao diện/code ngay không cần rebuild
+      - ./src:/var/www/html
+    environment:
+      # Nếu .env có DATABASE_URL (Supabase) sẽ tự ưu tiên dùng DATABASE_URL;
+      # nếu DATABASE_URL trống thì fallback về container db bên dưới.
+      DB_HOST:       db
+      DB_PORT:       5432
+      DB_NAME:       choirdb
+      DB_USERNAME:   postgres
+      DB_PASSWORD:   postgres
+      DB_SSLMODE:    disable
+      APP_DEBUG:     "true"
+      APP_ENV:       "dev"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1440" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#040917"/>
+      <stop offset="50%" stop-color="#0B193C"/>
+      <stop offset="100%" stop-color="#142B61"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="22%" r="54%">
+      <stop offset="0%" stop-color="#F9D98C" stop-opacity="0.34"/>
+      <stop offset="38%" stop-color="#DDA13B" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#081126" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sideLeft" cx="10%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#081126" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sideRight" cx="90%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#C68B2C" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#081126" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="720" y1="60" x2="720" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9D98C" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#F9D98C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldStroke" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4BE5E" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#F4BE5E" stop-opacity="0.36"/>
+      <stop offset="50%" stop-color="#F9D98C" stop-opacity="0.62"/>
+      <stop offset="76%" stop-color="#DDA13B" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#DDA13B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pipeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F9D98C" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#DDA13B" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0F1F45" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="720" fill="url(#bg)"/>
+  <rect width="1440" height="720" fill="url(#halo)"/>
+  <rect width="1440" height="720" fill="url(#sideLeft)"/>
+  <rect width="1440" height="720" fill="url(#sideRight)"/>
+
+  <!-- Cathedral arched vault lines -->
+  <g stroke="#F4BE5E" stroke-opacity="0.1" stroke-width="1.3">
+    <path d="M 95 720 L 95 290 Q 95 75 720 35 Q 1345 75 1345 290 L 1345 720"/>
+    <path d="M 215 720 L 215 310 Q 215 115 720 80 Q 1225 115 1225 310 L 1225 720"/>
+    <path d="M 340 720 L 340 330 Q 340 165 720 132 Q 1100 165 1100 330 L 1100 720"/>
+  </g>
+
+  <!-- Jewel-toned stained-glass rose window (echoing Gabriel Blue, Michael Red, Raphael Green, Gold) -->
+  <g transform="translate(720 165)" opacity="0.32">
+    <circle r="126" stroke="#F4BE5E" stroke-width="1.6"/>
+    <circle r="98" stroke="#F4BE5E" stroke-width="1.1" stroke-dasharray="6 6"/>
+    <circle r="56" stroke="#F9D98C" stroke-width="1.3"/>
+    <circle r="20" fill="#F4BE5E" fill-opacity="0.4"/>
+    <g stroke="#F4BE5E" stroke-width="1">
+      <line x1="0" y1="-126" x2="0" y2="126"/>
+      <line x1="-126" y1="0" x2="126" y2="0"/>
+      <line x1="-89" y1="-89" x2="89" y2="89"/>
+      <line x1="-89" y1="89" x2="89" y2="-89"/>
+    </g>
+    <circle cx="0" cy="-76" r="14" fill="#EF4444" fill-opacity="0.35" stroke="#F9D98C"/>
+    <circle cx="0" cy="76" r="14" fill="#F4BE5E" fill-opacity="0.35" stroke="#F9D98C"/>
+    <circle cx="-76" cy="0" r="14" fill="#3B82F6" fill-opacity="0.35" stroke="#F9D98C"/>
+    <circle cx="76" cy="0" r="14" fill="#10B981" fill-opacity="0.35" stroke="#F9D98C"/>
+    <circle cx="54" cy="-54" r="12" fill="#F4BE5E" fill-opacity="0.28" stroke="#F9D98C"/>
+    <circle cx="-54" cy="-54" r="12" fill="#3B82F6" fill-opacity="0.28" stroke="#F9D98C"/>
+    <circle cx="54" cy="54" r="12" fill="#10B981" fill-opacity="0.28" stroke="#F9D98C"/>
+    <circle cx="-54" cy="54" r="12" fill="#EF4444" fill-opacity="0.28" stroke="#F9D98C"/>
+  </g>
+
+  <!-- Sanctuary light rays -->
+  <polygon points="610,160 830,160 1100,720 340,720" fill="url(#beam)"/>
+
+  <!-- Pipe organ silhouettes left & right -->
+  <g fill="url(#pipeGrad)">
+    <rect x="44" y="235" width="12" height="385" rx="6"/>
+    <rect x="64" y="195" width="14" height="425" rx="7"/>
+    <rect x="86" y="155" width="16" height="465" rx="8"/>
+    <rect x="110" y="180" width="15" height="440" rx="7.5"/>
+    <rect x="134" y="215" width="13" height="405" rx="6.5"/>
+    <rect x="156" y="250" width="11" height="370" rx="5.5"/>
+
+    <rect x="1273" y="250" width="11" height="370" rx="5.5"/>
+    <rect x="1293" y="215" width="13" height="405" rx="6.5"/>
+    <rect x="1315" y="180" width="15" height="440" rx="7.5"/>
+    <rect x="1338" y="155" width="16" height="465" rx="8"/>
+    <rect x="1362" y="195" width="14" height="425" rx="7"/>
+    <rect x="1384" y="235" width="12" height="385" rx="6"/>
+  </g>
+
+  <!-- Flowing golden five-line musical staff -->
+  <g stroke="url(#goldStroke)" stroke-width="1.3" fill="none">
+    <path d="M -40 460 C 260 375, 520 530, 760 455 C 1000 380, 1240 505, 1480 415"/>
+    <path d="M -40 478 C 260 393, 520 548, 760 473 C 1000 398, 1240 523, 1480 433"/>
+    <path d="M -40 496 C 260 411, 520 566, 760 491 C 1000 416, 1240 541, 1480 451"/>
+    <path d="M -40 514 C 260 429, 520 584, 760 509 C 1000 434, 1240 559, 1480 469"/>
+    <path d="M -40 532 C 260 447, 520 602, 760 527 C 1000 452, 1240 577, 1480 487"/>
+  </g>
+
+  <!-- Golden musical notes along the staff -->
+  <g fill="#F4BE5E" fill-opacity="0.58" stroke="#F4BE5E" stroke-opacity="0.62" stroke-width="1.8">
+    <ellipse cx="265" cy="434" rx="8" ry="5.5" transform="rotate(-20 265 434)"/>
+    <line x1="272" y1="432" x2="272" y2="392"/>
+
+    <ellipse cx="455" cy="492" rx="8" ry="5.5" transform="rotate(-20 455 492)"/>
+    <line x1="462" y1="490" x2="462" y2="450"/>
+    <ellipse cx="496" cy="502" rx="8" ry="5.5" transform="rotate(-20 496 502)"/>
+    <line x1="503" y1="500" x2="503" y2="460"/>
+    <path d="M 462 450 L 503 460" stroke-width="3"/>
+
+    <ellipse cx="945" cy="440" rx="8" ry="5.5" transform="rotate(-20 945 440)"/>
+    <line x1="952" y1="438" x2="952" y2="398"/>
+
+    <ellipse cx="1165" cy="476" rx="8" ry="5.5" transform="rotate(-20 1165 476)"/>
+    <line x1="1172" y1="474" x2="1172" y2="434"/>
+    <path d="M 1172 434 Q 1188 442 1185 456" fill="none"/>
+  </g>
+
+  <!-- Candlelight motes -->
+  <g fill="#F9D98C" opacity="0.55">
+    <circle cx="230" cy="145" r="2.2"/>
+    <circle cx="375" cy="100" r="1.6"/>
+    <circle cx="515" cy="215" r="2.4"/>
+    <circle cx="915" cy="122" r="2.1"/>
+    <circle cx="1065" cy="188" r="1.9"/>
+    <circle cx="1195" cy="98" r="2.3"/>
+    <circle cx="605" cy="315" r="1.7"/>
+    <circle cx="840" cy="300" r="1.9"/>
+  </g>
+</svg>

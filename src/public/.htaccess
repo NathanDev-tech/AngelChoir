@@ -1,0 +1,7 @@
+Options -Indexes
+
+# Chuyển mọi request không khớp file/thư mục thực về index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]

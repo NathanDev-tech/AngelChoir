@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════════
+# .gitignore — Angel Choir API (PHP 8.2 / Composer)
+# ══════════════════════════════════════════════════════════════════
+
+# ── Secrets — TUYỆT ĐỐI KHÔNG push lên GitHub ────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Composer dependencies ─────────────────────────────────────────
+/vendor/
+composer.lock        # Giữ lại nếu muốn reproducible builds (nên giữ)
+
+# ── PHP cache / temp ──────────────────────────────────────────────
+*.cache
+*.log
+/logs/
+/storage/
+
+# ── PHPUnit ──────────────────────────────────────────────────────
+/coverage/
+.phpunit.result.cache
+phpunit.result.cache
+
+# ── IDE / Editor ──────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Docker local overrides ────────────────────────────────────────
+docker-compose.override.yml
+docker-compose.local.yml
+
+# ── OS ────────────────────────────────────────────────────────────
+desktop.ini
+*.lnk

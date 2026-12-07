@@ -1,0 +1,405 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Ca Đoàn Thiên Thần API",
+    "description": "RESTful API quản lý Ca Đoàn Thiên Thần — Giáo xứ Bắc Hòa, Giáo phận Xuân Lộc.\n\n**Xác thực:** Tất cả endpoint (trừ `/api/auth/*` và `/api/health`) yêu cầu header:\n```\nAuthorization: Bearer <JWT_TOKEN>\n```\nLấy token bằng cách gọi `POST /api/auth/login`.",
+    "version": "3.0.0",
+    "contact": {
+      "name": "Angel Choir Dev",
+      "url": "https://github.com/NathanDev-tech"
+    }
+  },
+  "servers": [
+    { "url": "/", "description": "Server hiện tại" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Success": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string" },
+          "data":    { "type": "object" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "message": { "type": "string" }
+        }
+      },
+      "Paginated": {
+        "type": "object",
+        "properties": {
+          "data":  { "type": "array", "items": { "type": "object" } },
+          "total": { "type": "integer" },
+          "page":  { "type": "integer" },
+          "limit": { "type": "integer" },
+          "pages": { "type": "integer" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email":    { "type": "string", "format": "email", "example": "admin@example.com" },
+          "password": { "type": "string", "example": "password123" }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "id":            { "type": "string", "format": "uuid" },
+          "roster_no":     { "type": "integer", "nullable": true },
+          "saint_name":    { "type": "string" },
+          "name":          { "type": "string" },
+          "birth_date":    { "type": "string" },
+          "phone":         { "type": "string" },
+          "member_class":  { "type": "string" },
+          "duty":          { "type": "string" },
+          "roster_status": { "type": "string", "enum": ["Hoạt động", "Tạm nghỉ", "Nghỉ hẳn", ""] },
+          "email":         { "type": "string" },
+          "photo":         { "type": "string" },
+          "notes":         { "type": "string" },
+          "archived_at":   { "type": "string", "format": "date-time", "nullable": true },
+          "voice_part":    { "type": "string", "enum": ["Soprano", "Alto", "Tenor", "Bass", "Chưa xếp"] }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id":          { "type": "string", "format": "uuid" },
+          "kind":        { "type": "string", "enum": ["rehearsal", "liturgy"] },
+          "title":       { "type": "string" },
+          "starts_at":   { "type": "string", "format": "date-time" },
+          "location":    { "type": "string" },
+          "notes":       { "type": "string" },
+          "entrance":    { "type": "string" },
+          "psalm":       { "type": "string" },
+          "alleluia":    { "type": "string" },
+          "offertory":   { "type": "string" },
+          "communion":   { "type": "string" },
+          "recessional": { "type": "string" },
+          "archived_at": { "type": "string", "nullable": true },
+          "attendance_version": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "security": [{ "BearerAuth": [] }],
+  "tags": [
+    { "name": "Health",        "description": "Kiểm tra trạng thái server" },
+    { "name": "Auth",          "description": "Đăng nhập, đăng ký, xác minh OTP" },
+    { "name": "Members",       "description": "Quản lý ca viên" },
+    { "name": "Events",        "description": "Lịch tập hát & lịch phụng vụ" },
+    { "name": "Attendance",    "description": "Điểm danh buổi tập / thánh lễ" },
+    { "name": "Announcements", "description": "Thông báo / hộp thư" },
+    { "name": "Applications",  "description": "Đơn tham gia ca đoàn" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check",
+        "description": "Render dùng endpoint này để kiểm tra service còn sống.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service OK",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "properties": {
+                "status":    { "type": "string", "example": "ok" },
+                "service":   { "type": "string", "example": "angel-choir-api" },
+                "timestamp": { "type": "string" },
+                "php":       { "type": "string" },
+                "database":  { "type": "string", "example": "connected" }
+              }
+            }}}
+          },
+          "503": { "description": "Database không kết nối được" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"], "summary": "Đăng nhập",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": {
+          "200": { "description": "JWT token + thông tin user", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Success" } } } },
+          "401": { "description": "Sai email/mật khẩu", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"], "summary": "Đăng ký tài khoản mới", "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["email","password","full_name"],
+          "properties": {
+            "email":     { "type": "string", "format": "email" },
+            "password":  { "type": "string", "minLength": 8 },
+            "full_name": { "type": "string" }
+          }
+        }}}},
+        "responses": { "201": { "description": "Đăng ký thành công" }, "400": { "description": "Dữ liệu không hợp lệ" } }
+      }
+    },
+    "/api/auth/verify-otp": {
+      "post": {
+        "tags": ["Auth"], "summary": "Xác minh OTP email", "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["email","token"],
+          "properties": { "email": { "type": "string" }, "token": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "Xác minh thành công, trả JWT" } }
+      }
+    },
+    "/api/auth/resend": {
+      "post": {
+        "tags": ["Auth"], "summary": "Gửi lại email xác nhận", "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["email"], "properties": { "email": { "type": "string" } }
+        }}}},
+        "responses": { "200": { "description": "Đã gửi lại" } }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth"], "summary": "Thông tin user hiện tại (kiểm tra token)",
+        "responses": { "200": { "description": "User info" }, "401": { "description": "Token không hợp lệ" } }
+      }
+    },
+    "/api/members": {
+      "get": {
+        "tags": ["Members"], "summary": "Danh sách ca viên (có phân trang + filter)",
+        "parameters": [
+          { "in": "query", "name": "search",       "schema": { "type": "string" } },
+          { "in": "query", "name": "voice_part",   "schema": { "type": "string", "enum": ["Soprano","Alto","Tenor","Bass","Chưa xếp",""] } },
+          { "in": "query", "name": "roster_status","schema": { "type": "string" } },
+          { "in": "query", "name": "member_class", "schema": { "type": "string" } },
+          { "in": "query", "name": "archived",     "schema": { "type": "string", "enum": ["0","1"] } },
+          { "in": "query", "name": "page",         "schema": { "type": "integer", "default": 1 } },
+          { "in": "query", "name": "limit",        "schema": { "type": "integer", "default": 50 } }
+        ],
+        "responses": { "200": { "description": "Paginated list", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Paginated" } } } } }
+      },
+      "post": {
+        "tags": ["Members"], "summary": "Thêm ca viên mới [admin]",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Member" } } } },
+        "responses": { "201": { "description": "Ca viên mới" }, "400": { "description": "Validation error" }, "403": { "description": "Không có quyền" } }
+      }
+    },
+    "/api/members/active": {
+      "get": {
+        "tags": ["Members"], "summary": "Danh sách ca viên active (dùng cho điểm danh)",
+        "responses": { "200": { "description": "Array ca viên active" } }
+      }
+    },
+    "/api/members/manage": {
+      "post": {
+        "tags": ["Members"], "summary": "Thao tác hàng loạt [admin]: archive / restore / đổi trạng thái",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["ids","action"],
+          "properties": {
+            "ids":    { "type": "array", "items": { "type": "string", "format": "uuid" } },
+            "action": { "type": "string", "enum": ["archive","restore","status"] },
+            "status": { "type": "string", "description": "Chỉ dùng khi action=status" }
+          }
+        }}}},
+        "responses": { "200": { "description": "Số hồ sơ bị ảnh hưởng" } }
+      }
+    },
+    "/api/members/{id}": {
+      "get": {
+        "tags": ["Members"], "summary": "Lấy một ca viên theo id",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Member object" }, "404": { "description": "Không tìm thấy" } }
+      },
+      "put": {
+        "tags": ["Members"], "summary": "Cập nhật ca viên [admin]",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Member" } } } },
+        "responses": { "200": { "description": "Updated member" } }
+      }
+    },
+    "/api/members/{id}/account": {
+      "get": {
+        "tags": ["Members"], "summary": "Lấy UUID tài khoản liên kết [admin]",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "{ user_id: uuid|null }" } }
+      },
+      "post": {
+        "tags": ["Members"], "summary": "Liên kết tài khoản với hồ sơ [admin]",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "properties": { "user_id": { "type": "string", "nullable": true } }
+        }}}},
+        "responses": { "200": { "description": "Liên kết thành công" } }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": ["Events"], "summary": "Danh sách lịch",
+        "parameters": [
+          { "in": "query", "name": "kind",     "schema": { "type": "string", "enum": ["rehearsal","liturgy",""] } },
+          { "in": "query", "name": "period",   "schema": { "type": "string", "enum": ["upcoming","past","all"], "default": "upcoming" } },
+          { "in": "query", "name": "month",    "schema": { "type": "string", "example": "2026-12" } },
+          { "in": "query", "name": "archived", "schema": { "type": "string", "enum": ["0","1"] } },
+          { "in": "query", "name": "page",     "schema": { "type": "integer" } },
+          { "in": "query", "name": "limit",    "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Paginated events" } }
+      },
+      "post": {
+        "tags": ["Events"], "summary": "Thêm lịch mới [admin]",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } } },
+        "responses": { "201": { "description": "Event mới" } }
+      }
+    },
+    "/api/events/upcoming": {
+      "get": {
+        "tags": ["Events"], "summary": "Lịch sắp tới (tối đa 20)",
+        "parameters": [{ "in": "query", "name": "limit", "schema": { "type": "integer", "default": 5 } }],
+        "responses": { "200": { "description": "Array events" } }
+      }
+    },
+    "/api/events/{id}": {
+      "get":    { "tags": ["Events"], "summary": "Chi tiết 1 lịch", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Event object" } } },
+      "put":    { "tags": ["Events"], "summary": "Cập nhật lịch [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } } }, "responses": { "200": { "description": "Updated event" } } },
+      "delete": { "tags": ["Events"], "summary": "Xóa mềm lịch [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Đã xóa mềm" } } }
+    },
+    "/api/events/{id}/restore": {
+      "post": { "tags": ["Events"], "summary": "Khôi phục lịch đã xóa [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Restored event" } } }
+    },
+    "/api/attendance/event/{eventId}": {
+      "get": {
+        "tags": ["Attendance"], "summary": "Toàn bộ điểm danh 1 buổi [admin]",
+        "parameters": [{ "in": "path", "name": "eventId", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "{ version: int, rows: [...] }" } }
+      }
+    },
+    "/api/attendance/save": {
+      "post": {
+        "tags": ["Attendance"], "summary": "Lưu batch điểm danh idempotent [admin]",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["event_id","version","request_id","rows"],
+          "properties": {
+            "event_id":   { "type": "string", "format": "uuid" },
+            "version":    { "type": "integer" },
+            "request_id": { "type": "string", "format": "uuid", "description": "Idempotency key — UUID do client sinh" },
+            "rows": { "type": "array", "items": {
+              "type": "object", "required": ["member_id","status"],
+              "properties": {
+                "member_id": { "type": "string" },
+                "status":    { "type": "string", "enum": ["present","excused","absent"] },
+                "note":      { "type": "string" }
+              }
+            }}
+          }
+        }}}},
+        "responses": { "200": { "description": "{ new_version: int }" }, "409": { "description": "Version conflict" } }
+      }
+    },
+    "/api/attendance/me": {
+      "get": { "tags": ["Attendance"], "summary": "Chuyên cần cá nhân của user đang đăng nhập", "responses": { "200": { "description": "Array attendance rows" } } }
+    },
+    "/api/attendance/stats": {
+      "get": { "tags": ["Attendance"], "summary": "Thống kê chuyên cần tất cả ca viên [admin]", "responses": { "200": { "description": "Map member_id → {present,excused,absent,total}" } } }
+    },
+    "/api/announcements": {
+      "get": {
+        "tags": ["Announcements"], "summary": "Danh sách thông báo (kèm trạng thái đã đọc)",
+        "parameters": [
+          { "in": "query", "name": "archived", "schema": { "type": "string", "enum": ["0","1"] } },
+          { "in": "query", "name": "page",     "schema": { "type": "integer" } },
+          { "in": "query", "name": "limit",    "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Paginated announcements + is_read field" } }
+      },
+      "post": {
+        "tags": ["Announcements"], "summary": "Đăng thông báo mới [admin] — idempotent",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["id","title","body"],
+          "properties": {
+            "id":     { "type": "string", "format": "uuid", "description": "UUID do client sinh (idempotency key)" },
+            "title":  { "type": "string", "maxLength": 160 },
+            "body":   { "type": "string", "maxLength": 10000 },
+            "pinned": { "type": "boolean" }
+          }
+        }}}},
+        "responses": { "201": { "description": "Thông báo mới" } }
+      }
+    },
+    "/api/announcements/read-all": {
+      "post": { "tags": ["Announcements"], "summary": "Đánh dấu tất cả thông báo đã đọc", "responses": { "200": { "description": "{ marked: int }" } } }
+    },
+    "/api/announcements/{id}": {
+      "get":    { "tags": ["Announcements"], "summary": "Chi tiết 1 thông báo", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Announcement" } } },
+      "put":    { "tags": ["Announcements"], "summary": "Sửa thông báo [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Updated" } } },
+      "delete": { "tags": ["Announcements"], "summary": "Xóa mềm thông báo [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Đã xóa mềm" } } }
+    },
+    "/api/announcements/{id}/pin": {
+      "patch": { "tags": ["Announcements"], "summary": "Ghim/bỏ ghim thông báo [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "pinned": { "type": "boolean" } } } } } }, "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/announcements/{id}/restore": {
+      "post": { "tags": ["Announcements"], "summary": "Khôi phục thông báo [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Restored" } } }
+    },
+    "/api/announcements/{id}/read": {
+      "post": { "tags": ["Announcements"], "summary": "Đánh dấu 1 thông báo đã đọc", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/applications": {
+      "get": {
+        "tags": ["Applications"], "summary": "Danh sách đơn (admin thấy tất cả, user thấy đơn mình)",
+        "parameters": [
+          { "in": "query", "name": "status",   "schema": { "type": "string", "enum": ["pending","approved","rejected","withdrawn",""] } },
+          { "in": "query", "name": "archived", "schema": { "type": "string" } },
+          { "in": "query", "name": "page",     "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Paginated applications" } }
+      },
+      "post": {
+        "tags": ["Applications"], "summary": "Nộp đơn tham gia ca đoàn",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["name","phone","motivation"],
+          "properties": { "name": { "type": "string" }, "phone": { "type": "string" }, "motivation": { "type": "string" } }
+        }}}},
+        "responses": { "201": { "description": "Đơn mới" }, "409": { "description": "Đã có đơn pending" } }
+      }
+    },
+    "/api/applications/{id}": {
+      "get": { "tags": ["Applications"], "summary": "Chi tiết đơn", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Application" } } },
+      "put": { "tags": ["Applications"], "summary": "Sửa đơn (chủ sở hữu, còn pending)", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } }, "responses": { "200": { "description": "Updated" } } },
+      "delete": { "tags": ["Applications"], "summary": "Lưu trữ đơn [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Archived" } } }
+    },
+    "/api/applications/{id}/withdraw": {
+      "post": { "tags": ["Applications"], "summary": "Rút đơn (chủ sở hữu)", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Withdrawn" } } }
+    },
+    "/api/applications/{id}/review": {
+      "post": {
+        "tags": ["Applications"], "summary": "Duyệt / từ chối đơn + ghi chú phỏng vấn [admin]",
+        "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "enum": ["pending","approved","rejected"] },
+            "notes":  { "type": "string" }
+          }
+        }}}},
+        "responses": { "200": { "description": "Reviewed" } }
+      }
+    },
+    "/api/applications/{id}/restore": {
+      "post": { "tags": ["Applications"], "summary": "Khôi phục đơn đã lưu trữ [admin]", "parameters": [{ "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Restored" } } }
+    }
+  }
+}
