@@ -16,13 +16,14 @@ class Database
 
     private function __construct()
     {
-        [$dsn, $user, $pass] = $this->parseDsn();
+        [$dsn, $user, $pass, $isPooler] = $this->parseDsn();
 
         try {
             $this->conn = new \PDO($dsn, $user, $pass, [
                 \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
                 \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-                \PDO::ATTR_EMULATE_PREPARES   => false,
+                // Transaction pooler (PgBouncer port 6543) không hỗ trợ server-side prepared statements
+                \PDO::ATTR_EMULATE_PREPARES   => $isPooler,
                 \PDO::ATTR_TIMEOUT            => 5,
             ]);
         } catch (\PDOException $e) {
@@ -31,7 +32,7 @@ class Database
         }
     }
 
-    /** Trả về [dsn, user, password]. */
+    /** Trả về [dsn, user, password, isTransactionPooler]. */
     private function parseDsn(): array
     {
         $url = env('DATABASE_URL') ?: env('SUPABASE_DB_URL');
@@ -39,7 +40,7 @@ class Database
         if ($url) {
             $p    = parse_url($url);
             $host = $p['host'] ?? 'localhost';
-            $port = $p['port'] ?? 5432;
+            $port = (int) ($p['port'] ?? 5432);
             $db   = ltrim($p['path'] ?? '/postgres', '/');
             $user = isset($p['user']) ? urldecode($p['user']) : null;
             $pass = isset($p['pass']) ? urldecode($p['pass']) : null;
@@ -57,19 +58,19 @@ class Database
             }
 
             $dsn = "pgsql:host={$host};port={$port};dbname={$db}{$extra}";
-            return [$dsn, $user, $pass];
+            return [$dsn, $user, $pass, $port === 6543];
         }
 
         // Chế độ tường minh
         $host = env('DB_HOST', 'localhost');
-        $port = env('DB_PORT', '5432');
+        $port = (int) env('DB_PORT', '5432');
         $db   = env('DB_NAME', 'postgres');
         $ssl  = env('DB_SSLMODE', 'require');
         $user = env('DB_USERNAME', 'postgres');
         $pass = env('DB_PASSWORD', '');
 
         $dsn  = "pgsql:host={$host};port={$port};dbname={$db};sslmode={$ssl}";
-        return [$dsn, $user, $pass];
+        return [$dsn, $user, $pass, $port === 6543];
     }
 
     public function getConnection(): \PDO

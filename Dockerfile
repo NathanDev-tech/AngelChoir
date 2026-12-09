@@ -74,7 +74,7 @@ EXPOSE 80
 
 # ── Health check (dùng cho Docker Compose local, Render dùng HTTP check riêng) ──
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD curl -f http://localhost/api/health || exit 1
+  CMD sh -c 'curl -f http://localhost:${PORT:-80}/api/health || exit 1'
 
 # ── Entrypoint: hỗ trợ PORT động của Render ───────────────────────
 # Render có thể cấp PORT khác 80. Apache cần được cấu hình lại port đó.
