@@ -1,335 +1,403 @@
 <?php
 $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+$calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month : date('Y-m');
+[$calYear, $calMonNum] = array_map('intval', explode('-', $calMonth));
 ?>
 <style>
 .page-hero {
-  position: relative;
-  overflow: hidden;
-  background: #081126;
-  padding: 2.85rem 0 2.6rem;
-  border-bottom: 1px solid rgba(244, 190, 94, .22);
+  position: relative; overflow: hidden;
+  background: var(--navy-900);
+  padding: 2.75rem 0 2.5rem;
+  border-bottom: 1px solid rgba(198, 166, 106, .28);
 }
-.page-hero-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: .7;
-  pointer-events: none;
-}
-.page-hero .container { max-width: 1120px; position: relative; z-index: 2; }
+.page-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .7; pointer-events: none; }
+.page-hero .container { max-width: 1180px; position: relative; z-index: 2; }
 .page-hero-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: .85rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.85rem, 3.5vw, 2.45rem);
+  font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: .8rem;
 }
 .page-hero-title .hi {
-  width: 46px; height: 46px;
-  background: rgba(244, 190, 94, .16);
-  border: 1px solid rgba(244, 190, 94, .35);
-  border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--gold-400);
+  width: 44px; height: 44px; border-radius: 11px;
+  background: rgba(198, 166, 106, .16); border: 1px solid rgba(198, 166, 106, .35);
+  display: flex; align-items: center; justify-content: center; color: var(--gold-400);
 }
-.page-hero-title .hi svg { width: 22px; height: 22px; }
-.page-hero-sub { font-size: .9rem; color: rgba(255, 255, 255, .72); margin-top: .5rem; }
+.page-hero-title .hi svg { width: 21px; height: 21px; }
+.page-hero-sub { font-size: .92rem; color: rgba(255, 255, 255, .75); margin-top: .45rem; }
 
-.schedule-wrap { max-width: 1120px; margin: 1.75rem auto 0; padding: 0 1.5rem 3rem; }
+.schedule-wrap { max-width: 1180px; margin: 1.75rem auto 0; padding: 0 1.5rem 3rem; }
 
-.filter-bar {
-  background: #fff;
-  border: 1px solid var(--ivory-200);
-  border-radius: var(--radius-lg);
-  padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem;
-  align-items: center;
-  box-shadow: var(--shadow-sm);
+/* Filter Bar */
+.filter-card {
+  background: #fff; border: 1px solid var(--ivory-200);
+  border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem; box-shadow: var(--shadow-xs);
+  display: flex; flex-direction: column; gap: .85rem;
 }
-.filter-bar .form-control { width: auto; padding: .48rem .85rem; font-size: .825rem; }
-.filter-bar .spacer { flex: 1; }
-
-.event-card-full {
-  background: #fff;
-  border: 1px solid var(--ivory-200);
-  border-left: 4px solid var(--navy-800);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 1rem;
-  transition: box-shadow var(--dur), transform var(--dur);
-  box-shadow: var(--shadow-sm);
+.filter-row {
+  display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; justify-content: space-between;
 }
-.event-card-full.is-rehearsal { border-left-color: #16A34A; }
-.event-card-full:hover { box-shadow: var(--shadow-md); }
+.kind-pills {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+}
+.kind-pill {
+  display: inline-flex; align-items: center; gap: .38rem;
+  padding: .46rem .9rem; border-radius: var(--radius-full);
+  font-size: .82rem; font-weight: 600;
+  border: 1px solid var(--ivory-200); background: var(--ivory-50); color: var(--text-muted);
+  transition: all var(--dur-fast);
+}
+.kind-pill svg { width: 14px; height: 14px; }
+.kind-pill:hover { border-color: var(--navy-900); color: var(--navy-900); }
+.kind-pill.active { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
 
+.filter-controls {
+  display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
+}
+.filter-controls .form-control { width: auto; padding: .48rem .8rem; font-size: .83rem; }
+
+.view-switch {
+  display: inline-flex; border: 1px solid var(--ivory-200); border-radius: var(--radius);
+  overflow: hidden; background: var(--ivory-50);
+}
+.view-btn {
+  display: inline-flex; align-items: center; gap: .38rem;
+  padding: .48rem .85rem; font-size: .8rem; font-weight: 600; color: var(--text-muted);
+}
+.view-btn svg { width: 14px; height: 14px; }
+.view-btn.active { background: var(--navy-900); color: #fff; }
+
+/* List View Event Cards */
+.event-card {
+  background: #fff; border: 1px solid var(--ivory-200);
+  border-left: 4px solid var(--navy-900);
+  border-radius: var(--radius-lg); overflow: hidden; margin-bottom: .9rem;
+  box-shadow: var(--shadow-xs); transition: box-shadow var(--dur-fast);
+}
+.event-card.is-rehearsal { border-left-color: var(--success-600); }
+.event-card:hover { box-shadow: var(--shadow); }
 .event-card-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
+  display: flex; align-items: flex-start; gap: 1.15rem; padding: 1.2rem 1.4rem;
 }
-.ev-date-cal {
-  width: 64px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--ivory-200);
-  flex-shrink: 0;
-  text-align: center;
-  background: var(--ivory-50);
+.ev-cal {
+  width: 60px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--ivory-200); text-align: center; flex-shrink: 0; background: var(--ivory-50);
 }
-.ev-date-cal .cal-month {
-  background: var(--navy-900);
-  color: #fff;
-  font-size: .65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: .28rem 0;
-  letter-spacing: .06em;
-}
-.is-rehearsal .ev-date-cal .cal-month { background: #15803D; }
-.ev-date-cal .cal-day {
-  font-size: 1.65rem;
-  font-weight: 800;
-  color: var(--slate-900);
-  padding: .35rem 0 .2rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.ev-date-cal .cal-year { font-size: .65rem; color: var(--slate-400); font-weight: 600; padding-bottom: .35rem; }
-
+.ev-cal .m { background: var(--navy-900); color: #fff; font-size: .64rem; font-weight: 700; text-transform: uppercase; padding: .24rem 0; }
+.is-rehearsal .ev-cal .m { background: var(--success-600); }
+.ev-cal .d { font-size: 1.55rem; font-weight: 700; color: var(--navy-900); padding: .3rem 0 .15rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ev-cal .y { font-size: .64rem; color: var(--text-soft); padding-bottom: .3rem; }
 .ev-main { flex: 1; min-width: 0; }
-.ev-main .badges { display: flex; gap: .5rem; align-items: center; margin-bottom: .45rem; flex-wrap: wrap; }
-.ev-main h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--slate-900);
-  margin-bottom: .4rem;
-}
-.ev-meta { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
-.ev-meta span { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--slate-500); }
-.ev-meta span svg { width: 14px; height: 14px; color: var(--slate-400); }
-.ev-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.ev-main h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; font-weight: 700; color: var(--navy-900); margin: .35rem 0; }
+.ev-meta { display: flex; flex-wrap: wrap; gap: .9rem; font-size: .82rem; color: var(--text-muted); }
+.ev-meta span { display: inline-flex; align-items: center; gap: .32rem; }
+.ev-meta svg { width: 14px; height: 14px; color: var(--gold-700); }
 
-.ev-notes {
-  padding: .85rem 1.5rem;
-  border-top: 1px solid var(--slate-100);
-  background: var(--ivory-50);
-  font-size: .84rem;
-  color: var(--slate-600);
-  display: flex;
-  align-items: flex-start;
-  gap: .5rem;
+/* Monthly Calendar View */
+.cal-shell {
+  background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-xl);
+  overflow: hidden; box-shadow: var(--shadow-xs);
 }
-.ev-notes svg { width: 15px; height: 15px; color: var(--gold-600); flex-shrink: 0; margin-top: 2px; }
+.cal-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.35rem; background: var(--ivory-50); border-bottom: 1px solid var(--ivory-200);
+}
+.cal-toolbar h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--navy-900); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-dow {
+  padding: .6rem .35rem; text-align: center; font-size: .72rem; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em;
+  border-bottom: 1px solid var(--ivory-200); background: #fff;
+}
+.cal-cell {
+  min-height: 98px; padding: .45rem; border-right: 1px solid var(--ivory-200);
+  border-bottom: 1px solid var(--ivory-200); background: #fff;
+  display: flex; flex-direction: column; gap: .25rem;
+}
+.cal-cell:nth-child(7n) { border-right: none; }
+.cal-cell.muted { background: var(--ivory-50); color: var(--text-soft); }
+.cal-cell.today .cal-num { background: var(--gold-500); color: var(--navy-900); }
+.cal-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .76rem; font-weight: 700; color: var(--navy-900);
+}
+.cal-ev-chip {
+  display: block; width: 100%; text-align: left;
+  padding: .22rem .4rem; border-radius: 5px;
+  font-size: .7rem; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #fff; background: var(--navy-900);
+}
+.cal-ev-chip.rehearsal { background: var(--success-600); }
 
-.song-plan-section {
-  padding: 1.25rem 1.5rem 1.4rem;
-  border-top: 1px solid var(--ivory-200);
-  background: linear-gradient(180deg, #FFFDF8 0%, #FAF7EE 100%);
-}
-.song-plan-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: .9rem;
-  flex-wrap: wrap;
-}
-.song-plan-head h4 {
-  font-size: .75rem;
-  font-weight: 700;
-  color: var(--gold-700);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-}
-.song-plan-head h4 svg { width: 14px; height: 14px; }
-.song-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: .65rem 1.25rem;
-}
-.song-row {
-  display: flex;
-  flex-direction: column;
-  padding: .65rem .9rem;
-  background: #fff;
-  border: 1px solid var(--ivory-200);
-  border-radius: var(--radius);
-}
-.song-row dt { color: var(--slate-400); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .15rem; }
-.song-row dd { color: var(--slate-900); font-weight: 600; font-size: .875rem; }
-.song-row dd.empty { color: var(--slate-400); font-style: italic; font-weight: 400; }
-
-.pagination-wrap { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; flex-wrap: wrap; gap: 1rem; }
-
-@media (max-width: 640px) {
-  .event-card-top { flex-direction: column; gap: .9rem; }
-  .ev-date-cal { display: flex; align-items: center; width: auto; gap: .5rem; padding: .25rem .65rem; }
-  .ev-date-cal .cal-month { background: none !important; color: var(--navy-800); padding: 0; font-size: .75rem; }
-  .ev-date-cal .cal-day { font-size: 1.05rem; padding: 0; }
-  .ev-date-cal .cal-year { padding: 0; font-size: .75rem; }
+@media (max-width: 768px) {
+  .schedule-wrap { padding: 0 1rem 2.5rem; }
+  .event-card-top { flex-direction: column; gap: .85rem; padding: 1rem 1.15rem; }
+  .ev-cal { display: flex; align-items: center; width: auto; gap: .5rem; padding: .25rem .6rem; }
+  .ev-cal .m { background: none !important; color: var(--navy-900); padding: 0; font-size: .75rem; }
+  .ev-cal .d { font-size: 1rem; padding: 0; }
+  .ev-cal .y { padding: 0; font-size: .75rem; }
+  .cal-cell { min-height: 64px; padding: .3rem; }
+  .cal-ev-chip { font-size: .62rem; padding: .15rem .25rem; }
 }
 @media print {
-  .site-header, .site-footer, .filter-bar, .ev-actions, .song-plan-head .btn { display: none !important; }
-  .song-plan-section { display: block !important; }
+  .site-header, .site-footer, .filter-card, .view-switch { display: none !important; }
 }
 </style>
 
 <div class="page-hero">
-  <img src="/assets/images/sacred-music-banner.svg" alt="" class="page-hero-bg" aria-hidden="true"/>
+  <img src="/assets/images/sacred-music-banner.svg?v=20261209" alt="" class="page-hero-bg" aria-hidden="true"/>
   <div class="container">
     <div class="page-hero-title">
       <div class="hi"><i data-lucide="calendar-days"></i></div>
-      Lịch Ca Đoàn
+      Lịch Sinh Hoạt Ca Đoàn
     </div>
-    <div class="page-hero-sub">Lịch tập hát, lịch phụng vụ và phiếu bài hát — Giáo xứ Bắc Hòa</div>
+    <p class="page-hero-sub">Lịch tập hát hàng tuần, lịch phụng vụ Thánh lễ và phiếu bài hát — Giáo xứ Bắc Hòa</p>
   </div>
 </div>
 
 <div class="schedule-wrap">
 
-  <!-- Filter Bar -->
-  <form method="GET" class="filter-bar">
-    <div class="pill-tabs" role="group" aria-label="Loại lịch">
-      <a href="?kind=&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="pill-tab <?=$kind===''?'active':''?>">Tất cả</a>
-      <a href="?kind=liturgy&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="pill-tab <?=$kind==='liturgy'?'active':''?>"><i data-lucide="church"></i> Phụng vụ</a>
-      <a href="?kind=rehearsal&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="pill-tab <?=$kind==='rehearsal'?'active':''?>"><i data-lucide="music"></i> Tập hát</a>
+  <!-- Filter & Mode Bar -->
+  <form method="GET" class="filter-card">
+    <div class="filter-row">
+      <div class="kind-pills" role="group" aria-label="Lọc theo loại lịch">
+        <a href="?kind=&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind===''?'active':''?>">Tất cả</a>
+        <a href="?kind=liturgy&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind==='liturgy'?'active':''?>"><i data-lucide="church"></i> Phụng vụ</a>
+        <a href="?kind=rehearsal&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind==='rehearsal'?'active':''?>"><i data-lucide="music"></i> Tập hát</a>
+      </div>
+
+      <div class="view-switch" role="tablist" aria-label="Chế độ hiển thị lịch">
+        <button type="button" class="view-btn active" id="btnListView" onclick="setViewMode('list')"><i data-lucide="list"></i> Danh sách</button>
+        <button type="button" class="view-btn" id="btnCalView" onclick="setViewMode('calendar')"><i data-lucide="calendar"></i> Lịch tháng</button>
+      </div>
     </div>
 
-    <input type="hidden" name="kind" value="<?=htmlspecialchars($kind)?>"/>
-
-    <select name="period" class="form-control" onchange="this.form.submit()">
-      <option value="upcoming" <?=$period==='upcoming'?'selected':''?>>Sắp tới</option>
-      <option value="all"      <?=$period==='all'     ?'selected':''?>>Tất cả thời gian</option>
-      <option value="past"     <?=$period==='past'    ?'selected':''?>>Đã qua</option>
-    </select>
-
-    <input type="month" name="month" class="form-control" value="<?=htmlspecialchars($month??'')?>" title="Lọc theo tháng"/>
-    <div class="spacer"></div>
-    <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="filter"></i> Áp dụng</button>
-    <?php if ($kind || $period !== 'upcoming' || !empty($month)): ?>
-      <a href="/lich" class="btn btn-outline btn-sm"><i data-lucide="rotate-ccw"></i> Đặt lại</a>
-    <?php endif; ?>
+    <div class="filter-row">
+      <div class="filter-controls">
+        <input type="hidden" name="kind" value="<?=htmlspecialchars($kind)?>"/>
+        <select name="period" class="form-control" onchange="this.form.submit()" aria-label="Khoảng thời gian">
+          <option value="upcoming" <?=$period==='upcoming'?'selected':''?>>Sắp tới</option>
+          <option value="all"      <?=$period==='all'     ?'selected':''?>>Tất cả thời gian</option>
+          <option value="past"     <?=$period==='past'    ?'selected':''?>>Đã qua</option>
+        </select>
+        <input type="month" name="month" class="form-control" value="<?=htmlspecialchars($month??'')?>" aria-label="Lọc theo tháng năm"/>
+        <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="filter"></i> Lọc</button>
+        <?php if ($kind || $period !== 'upcoming' || !empty($month)): ?>
+          <a href="/lich" class="btn btn-outline btn-sm"><i data-lucide="rotate-ccw"></i> Đặt lại bộ lọc</a>
+        <?php endif; ?>
+      </div>
+      <span class="text-xs text-muted">Tập hát cố định: Thứ Bảy 19:00 · Thánh lễ CN: 05:00 &amp; 09:00</span>
+    </div>
   </form>
 
-  <?php if (empty($events)): ?>
-    <div class="empty-state">
-      <div class="empty-icon"><i data-lucide="calendar-x"></i></div>
-      <h4>Không có lịch trong khoảng thời gian này</h4>
-      <p>Thử đổi bộ lọc sang "Tất cả thời gian" hoặc chọn tháng khác.</p>
-      <a href="/lich?period=all" class="btn btn-outline btn-sm" style="margin-top:1rem">Xem tất cả lịch</a>
-    </div>
-  <?php else: ?>
-    <?php
-    $songFields = ['entrance','psalm','alleluia','offertory','communion','recessional'];
-    $songLabels = ['Nhập Lễ','Đáp Ca','Tung Hô Tin Mừng','Dâng Lễ','Hiệp Lễ','Kết Lễ'];
-    foreach ($events as $ev):
-      $dt        = new DateTime($ev['starts_at']);
-      $vnDay     = $vnDays[(int)$dt->format('w')];
-      $isLiturgy = $ev['kind'] === 'liturgy';
-      $songCount = count(array_filter(array_map(fn($k) => $ev[$k] ?? '', $songFields)));
-      $hasSongs  = $isLiturgy && $songCount > 0;
-    ?>
-      <article class="event-card-full <?= $isLiturgy ? 'is-liturgy' : 'is-rehearsal' ?>">
-        <div class="event-card-top">
-          <div class="ev-date-cal">
-            <div class="cal-month">Tháng <?= $dt->format('m') ?></div>
-            <div class="cal-day"><?= $dt->format('d') ?></div>
-            <div class="cal-year"><?= $dt->format('Y') ?></div>
-          </div>
-          <div class="ev-main">
-            <div class="badges">
-              <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>">
-                <?= $isLiturgy ? '<i data-lucide="church"></i> Phụng vụ' : '<i data-lucide="music"></i> Tập hát' ?>
-              </span>
-              <span class="badge badge-gray"><?= $vnDay ?></span>
-            </div>
-            <h3><?= htmlspecialchars($ev['title']) ?></h3>
-            <div class="ev-meta">
-              <span><i data-lucide="clock"></i> <?= $dt->format('H:i') ?> · <?= $dt->format('d/m/Y') ?></span>
-              <?php if ($ev['location']): ?>
-                <span><i data-lucide="map-pin"></i> <?= htmlspecialchars($ev['location']) ?></span>
-              <?php endif; ?>
-              <?php if ($isLiturgy): ?>
-                <span><i data-lucide="list-music"></i> <?= $songCount ?>/6 bài hát</span>
-              <?php endif; ?>
-            </div>
-          </div>
-          <div class="ev-actions">
-            <?php if ($hasSongs): ?>
-              <button type="button" class="btn btn-outline btn-sm toggle-songs" data-id="<?= $ev['id'] ?>">
-                <i data-lucide="list-music"></i> Phiếu bài hát
-              </button>
-            <?php endif; ?>
-          </div>
-        </div>
+  <?php
+  $eventsJson = [];
+  $songFields = ['entrance','psalm','alleluia','offertory','communion','recessional'];
+  $songLabels = ['Nhập Lễ','Đáp Ca','Tung Hô Tin Mừng','Dâng Lễ','Hiệp Lễ','Kết Lễ'];
+  foreach ($events as $ev) {
+    $dt = new DateTime($ev['starts_at']);
+    $vnDay = $vnDays[(int)$dt->format('w')];
+    $isLiturgy = $ev['kind'] === 'liturgy';
+    $songs = [];
+    foreach ($songFields as $i => $k) { $songs[$songLabels[$i]] = $ev[$k] ?? ''; }
+    $eventsJson[] = [
+      'id'         => $ev['id'],
+      'date'       => $dt->format('Y-m-d'),
+      'day'        => (int)$dt->format('d'),
+      'time_short' => $dt->format('H:i'),
+      'title'      => $ev['title'],
+      'kind'       => $ev['kind'],
+      'kind_label' => $isLiturgy ? 'Phụng vụ' : 'Tập hát',
+      'time'       => $vnDay . ', ' . $dt->format('d/m/Y · H:i'),
+      'location'   => $ev['location'] ?? '',
+      'notes'      => $ev['notes'] ?? '',
+      'is_liturgy' => $isLiturgy,
+      'songs'      => $songs,
+    ];
+  }
+  ?>
 
-        <?php if ($ev['notes']): ?>
-          <div class="ev-notes">
-            <i data-lucide="info"></i>
-            <span><?= nl2br(htmlspecialchars($ev['notes'])) ?></span>
-          </div>
-        <?php endif; ?>
-
-        <?php if ($hasSongs): ?>
-          <div class="song-plan-section" id="songs-<?= $ev['id'] ?>" style="display:none">
-            <div class="song-plan-head">
-              <h4><i data-lucide="music-4"></i> Phiếu bài hát phụng vụ</h4>
-              <button type="button" class="btn btn-outline btn-xs" onclick="window.print()">
-                <i data-lucide="printer"></i> In phiếu bài
-              </button>
-            </div>
-            <dl class="song-grid">
-              <?php foreach ($songFields as $i => $key): ?>
-                <div class="song-row">
-                  <dt><?= $songLabels[$i] ?></dt>
-                  <dd class="<?= empty($ev[$key]) ? 'empty' : '' ?>"><?= htmlspecialchars($ev[$key] ?: 'Chưa cập nhật') ?></dd>
-                </div>
-              <?php endforeach; ?>
-            </dl>
-          </div>
-        <?php endif; ?>
-      </article>
-    <?php endforeach; ?>
-
-    <?php if ($paging['pages'] > 1): ?>
-      <div class="pagination-wrap">
-        <span class="text-sm text-muted">Hiển thị <?= count($events) ?> / <?= $paging['total'] ?> lịch</span>
-        <div class="pagination">
-          <?php for ($p = 1; $p <= $paging['pages']; $p++): ?>
-            <a href="?page=<?= $p ?>&kind=<?= urlencode($kind) ?>&period=<?= urlencode($period) ?>&month=<?= urlencode($month ?? '') ?>"
-               class="page-btn <?= $p === $paging['page'] ? 'active' : '' ?>"><?= $p ?></a>
-          <?php endfor; ?>
+  <!-- LIST VIEW -->
+  <div id="listViewPanel">
+    <?php if (empty($events)): ?>
+      <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="calendar-x"></i></div>
+        <h4>Chưa có lịch trong khoảng thời gian này</h4>
+        <p>Thử chọn "Tất cả thời gian" hoặc nhấn Đặt lại bộ lọc để xem các lịch khác.</p>
+        <div style="display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;justify-content:center">
+          <a href="/lich?period=all" class="btn btn-primary btn-sm">Xem tất cả lịch</a>
+          <a href="/lich" class="btn btn-outline btn-sm">Đặt lại bộ lọc</a>
         </div>
       </div>
+    <?php else: ?>
+      <?php foreach ($events as $idx => $ev):
+        $dt        = new DateTime($ev['starts_at']);
+        $vnDay     = $vnDays[(int)$dt->format('w')];
+        $isLiturgy = $ev['kind'] === 'liturgy';
+        $songCount = count(array_filter(array_map(fn($k) => $ev[$k] ?? '', $songFields)));
+      ?>
+        <article class="event-card <?= $isLiturgy ? 'is-liturgy' : 'is-rehearsal' ?>">
+          <div class="event-card-top">
+            <div class="ev-cal">
+              <div class="m">Th<?= $dt->format('m') ?></div>
+              <div class="d"><?= $dt->format('d') ?></div>
+              <div class="y"><?= $dt->format('Y') ?></div>
+            </div>
+            <div class="ev-main">
+              <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
+                <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>"><?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?></span>
+                <span class="badge badge-gray"><?= $vnDay ?></span>
+              </div>
+              <h3><?= htmlspecialchars($ev['title']) ?></h3>
+              <div class="ev-meta">
+                <span><i data-lucide="clock"></i> <?= $dt->format('H:i') ?> · <?= $dt->format('d/m/Y') ?></span>
+                <?php if ($ev['location']): ?><span><i data-lucide="map-pin"></i> <?= htmlspecialchars($ev['location']) ?></span><?php endif; ?>
+                <?php if ($isLiturgy): ?><span><i data-lucide="list-music"></i> <?= $songCount ?>/6 bài hát</span><?php endif; ?>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openScheduleDetail(<?= $idx ?>)">
+              <i data-lucide="eye"></i> Chi tiết
+            </button>
+          </div>
+        </article>
+      <?php endforeach; ?>
+
+      <?php if ($paging['pages'] > 1): ?>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem;flex-wrap:wrap;gap:1rem">
+          <span class="text-sm text-muted">Hiển thị <?= count($events) ?> / <?= $paging['total'] ?> lịch</span>
+          <div class="pagination">
+            <?php for ($p = 1; $p <= $paging['pages']; $p++): ?>
+              <a href="?page=<?= $p ?>&kind=<?= urlencode($kind) ?>&period=<?= urlencode($period) ?>&month=<?= urlencode($month ?? '') ?>"
+                 class="page-btn <?= $p === $paging['page'] ? 'active' : '' ?>"><?= $p ?></a>
+            <?php endfor; ?>
+          </div>
+        </div>
+      <?php endif; ?>
     <?php endif; ?>
-  <?php endif; ?>
+  </div>
+
+  <!-- MONTHLY CALENDAR VIEW -->
+  <div id="calViewPanel" style="display:none">
+    <div class="cal-shell">
+      <div class="cal-toolbar">
+        <button type="button" class="btn btn-outline btn-xs" onclick="shiftMonth(-1)"><i data-lucide="chevron-left"></i> Tháng trước</button>
+        <h2 id="calMonthTitle">Tháng <?= $calMonNum ?> / <?= $calYear ?></h2>
+        <button type="button" class="btn btn-outline btn-xs" onclick="shiftMonth(1)">Tháng sau <i data-lucide="chevron-right"></i></button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dow">CN</div><div class="cal-dow">T2</div><div class="cal-dow">T3</div>
+        <div class="cal-dow">T4</div><div class="cal-dow">T5</div><div class="cal-dow">T6</div><div class="cal-dow">T7</div>
+      </div>
+      <div class="cal-grid" id="calDaysGrid"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Event Detail Modal -->
+<div id="schedModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeSchedModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="smTitle">Chi tiết lịch</div>
+      <button type="button" class="modal-close" onclick="closeSchedModal()" aria-label="Đóng"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <div class="modal-body" id="smBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()"><i data-lucide="printer"></i> In phiếu</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeSchedModal()">Đóng</button>
+    </div>
+  </div>
 </div>
 
 <script>
-document.querySelectorAll('.toggle-songs').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const panel = document.getElementById('songs-' + btn.dataset.id);
-    if (!panel) return;
-    const show = panel.style.display === 'none';
-    panel.style.display = show ? 'block' : 'none';
-    btn.classList.toggle('btn-primary', show);
-    btn.classList.toggle('btn-outline', !show);
-    btn.innerHTML = show
-      ? '<i data-lucide="chevron-up"></i> Thu gọn'
-      : '<i data-lucide="list-music"></i> Phiếu bài hát';
-    lucide.createIcons();
-  });
-});
+const EVENTS_DATA = <?= json_encode($eventsJson, JSON_UNESCAPED_UNICODE) ?>;
+let curYear = <?= $calYear ?>;
+let curMonth = <?= $calMonNum ?>;
+
+function setViewMode(mode) {
+  const isCal = mode === 'calendar';
+  document.getElementById('listViewPanel').style.display = isCal ? 'none' : 'block';
+  document.getElementById('calViewPanel').style.display  = isCal ? 'block' : 'none';
+  document.getElementById('btnListView').classList.toggle('active', !isCal);
+  document.getElementById('btnCalView').classList.toggle('active', isCal);
+  if (isCal) renderCalendar();
+}
+
+function shiftMonth(delta) {
+  curMonth += delta;
+  if (curMonth > 12) { curMonth = 1; curYear++; }
+  if (curMonth < 1)  { curMonth = 12; curYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('calMonthTitle').textContent = `Tháng ${curMonth} / ${curYear}`;
+  const grid = document.getElementById('calDaysGrid');
+  grid.innerHTML = '';
+
+  const firstDow = new Date(curYear, curMonth - 1, 1).getDay();
+  const daysInMon = new Date(curYear, curMonth, 0).getDate();
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  for (let i = 0; i < firstDow; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-cell muted';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= daysInMon; d++) {
+    const key = `${curYear}-${String(curMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell' + (key === todayKey ? ' today' : '');
+    const num = document.createElement('span');
+    num.className = 'cal-num';
+    num.textContent = d;
+    cell.appendChild(num);
+
+    EVENTS_DATA.forEach((ev, idx) => {
+      if (ev.date === key) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'cal-ev-chip ' + (ev.kind === 'rehearsal' ? 'rehearsal' : '');
+        chip.textContent = `${ev.time_short} ${ev.title}`;
+        chip.onclick = () => openScheduleDetail(idx);
+        cell.appendChild(chip);
+      }
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openScheduleDetail(idx) {
+  const ev = EVENTS_DATA[idx];
+  if (!ev) return;
+  document.getElementById('smTitle').textContent = ev.title;
+  let html = `<div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
+    <span class="badge ${ev.is_liturgy ? 'badge-navy' : 'badge-green'}">${esc(ev.kind_label)}</span>
+    <span class="badge badge-gray">${esc(ev.time)}</span>
+  </div>`;
+  if (ev.location) html += `<p class="text-sm text-muted mb-3"><strong style="color:var(--navy-900)">Địa điểm:</strong> ${esc(ev.location)}</p>`;
+  if (ev.notes) html += `<div style="padding:.85rem 1rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:10px;font-size:.875rem;margin-bottom:1rem;white-space:pre-wrap">${esc(ev.notes)}</div>`;
+  if (ev.is_liturgy) {
+    html += `<div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-700);margin-bottom:.6rem">Phiếu bài hát phụng vụ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">`;
+    for (const [k, v] of Object.entries(ev.songs)) {
+      html += `<div style="padding:.55rem .75rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:8px">
+        <div style="font-size:.68rem;font-weight:700;color:var(--text-soft);text-transform:uppercase">${esc(k)}</div>
+        <div style="font-size:.84rem;font-weight:600;color:${v ? 'var(--navy-900)' : 'var(--text-soft)'}">${esc(v || 'Chưa cập nhật')}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById('smBody').innerHTML = html;
+  document.getElementById('schedModal').style.display = 'flex';
+}
+function closeSchedModal() { document.getElementById('schedModal').style.display = 'none'; }
 </script>

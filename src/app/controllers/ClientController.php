@@ -91,17 +91,22 @@ class ClientController extends BaseController
     {
         $this->loadCommonData();
 
-        $upcomingEvents = [];
-        $announcements  = [];
-        $memberCount    = null;
+        $upcomingEvents    = [];
+        $announcements     = [];
+        $memberCount       = null;
+        $upcomingCount     = null;
+        $announcementCount = null;
 
         try {
-            $upcomingEvents = $this->events()->upcoming(5);
-            $memberResult   = $this->members()->list(archived: false, page: 1, limit: 1);
-            $memberCount    = $memberResult['total'];
+            $upcomingEvents    = $this->events()->upcoming(5);
+            $upcomingResult    = $this->events()->list(period: 'upcoming', archived: false, page: 1, limit: 1);
+            $upcomingCount     = $upcomingResult['total'];
+            $memberResult      = $this->members()->list(archived: false, page: 1, limit: 1);
+            $memberCount       = $memberResult['total'];
 
-            $annResult     = $this->announcements()->list(false, false, 1, 3);
-            $announcements = $annResult['data'];
+            $annResult         = $this->announcements()->list(false, false, 1, 3);
+            $announcements     = $annResult['data'];
+            $announcementCount = $annResult['total'];
 
             if ($this->isLoggedIn()) {
                 $reads   = $this->announcements()->readIds($_SESSION['UserID']);
@@ -115,9 +120,11 @@ class ClientController extends BaseController
             $this->data['db_connected'] = false;
         }
 
-        $this->data['member_count']    = $memberCount;
-        $this->data['upcoming_events'] = $upcomingEvents;
-        $this->data['announcements']   = $announcements;
+        $this->data['member_count']       = $memberCount;
+        $this->data['upcoming_count']     = $upcomingCount;
+        $this->data['announcement_count'] = $announcementCount;
+        $this->data['upcoming_events']    = $upcomingEvents;
+        $this->data['announcements']      = $announcements;
 
         $this->renderView('client', 'home', 'Ca Đoàn Thiên Thần', 'home');
     }

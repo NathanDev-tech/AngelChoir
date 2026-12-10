@@ -1,75 +1,52 @@
 <style>
-.inbox-wrap { max-width: 840px; margin: 0 auto; padding: 2.25rem 1.5rem 3.5rem; }
+.inbox-wrap { max-width: 880px; margin: 0 auto; padding: 2.25rem 1.5rem 3.5rem; }
 .inbox-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;
 }
 .inbox-header h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.85rem;
-  font-weight: 700;
-  color: var(--slate-900);
-  display: flex;
-  align-items: center;
-  gap: .8rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.1rem; font-weight: 700; color: var(--navy-900);
+  display: flex; align-items: center; gap: .75rem;
 }
 .inbox-header h1 .hi {
-  width: 46px; height: 46px;
-  background: var(--gold-50);
-  border: 1px solid var(--gold-200);
-  border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--gold-700);
+  width: 44px; height: 44px; border-radius: 11px;
+  background: var(--gold-50); border: 1px solid var(--gold-200);
+  display: flex; align-items: center; justify-content: center; color: var(--gold-700);
 }
-.inbox-header h1 .hi svg { width: 22px; height: 22px; }
+.inbox-header h1 .hi svg { width: 21px; height: 21px; }
 .inbox-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;
 }
 .ann-card {
-  background: #fff;
-  border: 1px solid var(--ivory-200);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: .95rem;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--dur), border-color var(--dur);
+  background: #fff; border: 1px solid var(--ivory-200);
+  border-radius: var(--radius-lg); overflow: hidden; margin-bottom: .9rem;
+  box-shadow: var(--shadow-xs); transition: box-shadow var(--dur-fast), border-color var(--dur-fast);
 }
-.ann-card:hover { box-shadow: var(--shadow-md); }
+.ann-card:hover { box-shadow: var(--shadow); border-color: var(--gold-200); }
 .ann-card.pinned { border-color: var(--gold-200); }
-.ann-card.unread { border-left: 4px solid var(--navy-800); }
-.ann-card-top { padding: 1.35rem 1.5rem 1.15rem; }
-.ann-card-meta { display: flex; align-items: center; gap: .5rem; margin-bottom: .7rem; flex-wrap: wrap; }
-.ann-card-meta time { font-size: .75rem; color: var(--slate-400); margin-left: auto; font-weight: 500; }
+.ann-card.unread { border-left: 4px solid var(--navy-900); }
+.ann-card-top { padding: 1.3rem 1.5rem; cursor: pointer; }
+.ann-card-meta { display: flex; align-items: center; gap: .45rem; margin-bottom: .6rem; flex-wrap: wrap; }
+.ann-card-meta time { font-size: .76rem; color: var(--text-soft); margin-left: auto; }
 .ann-card-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--slate-900);
-  margin-bottom: .55rem;
-  line-height: 1.35;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.3rem; font-weight: 700; color: var(--navy-900); margin-bottom: .45rem; line-height: 1.3;
 }
 .ann-card-body {
-  font-size: .9rem;
-  color: var(--slate-600);
-  line-height: 1.75;
-  white-space: pre-wrap;
-  word-break: break-word;
+  font-size: .9rem; color: var(--text-muted); line-height: 1.65;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ann-card-footer {
-  padding: .75rem 1.5rem;
-  border-top: 1px solid var(--slate-100);
-  background: var(--ivory-50);
-  display: flex;
-  justify-content: flex-end;
+  padding: .75rem 1.5rem; border-top: 1px solid var(--ivory-200);
+  background: var(--ivory-50); display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .inbox-wrap { padding: 1.5rem 1rem 3rem; }
+  .ann-card-top { padding: 1.1rem 1.15rem; }
+  .ann-card-footer { padding: .7rem 1.15rem; }
 }
 </style>
 
@@ -77,7 +54,7 @@
   <div class="inbox-header">
     <h1>
       <div class="hi"><i data-lucide="bell"></i></div>
-      Thông báo ca đoàn
+      Bảng tin &amp; Thông báo
       <?php if (($unread_count ?? 0) > 0): ?>
         <span class="badge badge-red" id="inboxUnreadPill"><?= $unread_count ?> chưa đọc</span>
       <?php endif; ?>
@@ -98,7 +75,7 @@
         <?php endif; ?>
         <button type="button" class="pill-tab" data-filter="pinned">Đã ghim</button>
       </div>
-      <span class="text-xs text-muted"><?= count($items) ?> thông báo hiển thị</span>
+      <span class="text-xs text-muted"><?= count($items) ?> thông báo</span>
     </div>
   <?php endif; ?>
 
@@ -106,41 +83,46 @@
     <div class="empty-state">
       <div class="empty-icon"><i data-lucide="bell-off"></i></div>
       <h4>Chưa có thông báo nào</h4>
-      <p>Ban Điều Hành chưa gửi thông báo nào. Hãy quay lại sau nhé.</p>
+      <p>Ban Điều Hành chưa đăng thông báo mới. Vui lòng quay lại sau.</p>
     </div>
   <?php else: ?>
     <div id="annList">
       <?php foreach ($items as $ann):
         $isUnread = !empty($session_user['user_id']) && empty($ann['is_read']);
         $isPinned = !empty($ann['pinned']);
+        $payload  = htmlspecialchars(json_encode([
+          'id'     => $ann['id'],
+          'title'  => $ann['title'],
+          'body'   => $ann['body'],
+          'date'   => date('d/m/Y · H:i', strtotime($ann['published_at'])),
+          'pinned' => $isPinned,
+          'unread' => $isUnread,
+        ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
       ?>
         <article class="ann-card <?= $isUnread ? 'unread' : '' ?> <?= $isPinned ? 'pinned' : '' ?>"
                  id="ann-<?= $ann['id'] ?>"
                  data-unread="<?= $isUnread ? '1' : '0' ?>"
                  data-pinned="<?= $isPinned ? '1' : '0' ?>">
-          <div class="ann-card-top">
+          <div class="ann-card-top" onclick='openAnnDetail(<?= $payload ?>)'>
             <div class="ann-card-meta">
-              <?php if ($isPinned): ?>
-                <span class="badge badge-gold"><i data-lucide="pin"></i> Ghim</span>
-              <?php endif; ?>
-              <?php if ($isUnread): ?>
-                <span class="badge badge-blue unread-badge">Mới</span>
-              <?php endif; ?>
-              <?php if ($ann['edited_at']): ?>
-                <span class="badge badge-gray">Đã chỉnh sửa</span>
-              <?php endif; ?>
+              <?php if ($isPinned): ?><span class="badge badge-gold"><i data-lucide="pin"></i> Ghim</span><?php endif; ?>
+              <?php if ($isUnread): ?><span class="badge badge-blue unread-badge">Chưa đọc</span><?php endif; ?>
+              <?php if ($ann['edited_at']): ?><span class="badge badge-gray">Đã sửa</span><?php endif; ?>
               <time><?= date('d/m/Y · H:i', strtotime($ann['published_at'])) ?></time>
             </div>
             <div class="ann-card-title"><?= htmlspecialchars($ann['title']) ?></div>
             <div class="ann-card-body"><?= htmlspecialchars($ann['body']) ?></div>
           </div>
-          <?php if ($isUnread): ?>
-            <div class="ann-card-footer">
-              <button type="button" class="btn btn-outline btn-xs" onclick="markRead('<?= $ann['id'] ?>', this)">
+          <div class="ann-card-footer">
+            <button type="button" class="btn btn-outline btn-xs" onclick='openAnnDetail(<?= $payload ?>)'>
+              <i data-lucide="eye"></i> Xem chi tiết
+            </button>
+            <?php if ($isUnread): ?>
+              <button type="button" class="btn btn-primary btn-xs mark-read-btn" onclick="markRead('<?= $ann['id'] ?>', this)">
                 <i data-lucide="check"></i> Đánh dấu đã đọc
               </button>
-            </div>
-          <?php endif; ?>
+            <?php endif; ?>
+          </div>
         </article>
       <?php endforeach; ?>
     </div>
@@ -155,7 +137,23 @@
   <?php endif; ?>
 </div>
 
+<!-- Detail Modal -->
+<div id="annModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeAnnDetail()">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title" id="amTitle">Thông báo</div>
+      <button type="button" class="modal-close" onclick="closeAnnDetail()" aria-label="Đóng"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+    </div>
+    <div class="modal-body" id="amBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeAnnDetail()">Đóng</button>
+    </div>
+  </div>
+</div>
+
 <script>
+const IS_LOGGED_IN = <?= !empty($session_user['user_id']) ? 'true' : 'false' ?>;
+
 document.querySelectorAll('.inbox-toolbar .pill-tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.inbox-toolbar .pill-tab').forEach(t => t.classList.remove('active'));
@@ -168,6 +166,26 @@ document.querySelectorAll('.inbox-toolbar .pill-tab').forEach(tab => {
     });
   });
 });
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openAnnDetail(ann) {
+  document.getElementById('amTitle').textContent = ann.title;
+  document.getElementById('amBody').innerHTML = `
+    <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:1rem">
+      ${ann.pinned ? '<span class="badge badge-gold">Ghim</span>' : ''}
+      <span class="text-xs text-muted">${esc(ann.date)}</span>
+    </div>
+    <div style="font-size:.94rem;color:var(--text-dark);line-height:1.8;white-space:pre-wrap">${esc(ann.body)}</div>`;
+  document.getElementById('annModal').style.display = 'flex';
+  if (IS_LOGGED_IN && ann.unread) {
+    const card = document.getElementById('ann-' + ann.id);
+    if (card && card.dataset.unread === '1') markRead(ann.id, card.querySelector('.mark-read-btn'));
+  }
+}
+function closeAnnDetail() { document.getElementById('annModal').style.display = 'none'; }
 
 function decrementUnreadCount() {
   [document.getElementById('navUnreadBadge'), document.getElementById('inboxUnreadPill')].forEach(el => {
@@ -185,20 +203,22 @@ function decrementUnreadCount() {
 
 async function markRead(id, btn) {
   if (btn) btn.disabled = true;
-  const r = await fetch('/hop-thu/' + id + '/doc', { method: 'POST' });
-  const data = await r.json();
-  if (data.success) {
-    const el = document.getElementById('ann-' + id);
-    if (el) {
-      el.classList.remove('unread');
-      el.dataset.unread = '0';
-      el.querySelector('.unread-badge')?.remove();
-      el.querySelector('.ann-card-footer')?.remove();
-      decrementUnreadCount();
+  try {
+    const r = await fetch('/hop-thu/' + id + '/doc', { method: 'POST' });
+    const data = await r.json();
+    if (data.success) {
+      const el = document.getElementById('ann-' + id);
+      if (el && el.dataset.unread === '1') {
+        el.classList.remove('unread');
+        el.dataset.unread = '0';
+        el.querySelector('.unread-badge')?.remove();
+        btn?.remove();
+        decrementUnreadCount();
+      }
+    } else if (btn) {
+      btn.disabled = false;
     }
-  } else if (btn) {
-    btn.disabled = false;
-  }
+  } catch { if (btn) btn.disabled = false; }
 }
 
 async function markAllRead() {

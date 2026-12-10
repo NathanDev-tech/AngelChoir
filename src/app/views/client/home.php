@@ -1,386 +1,661 @@
 <?php
-$vnDays  = ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
-$nextEv  = $upcoming_events[0] ?? null;
+$vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 ?>
 <style>
-/* ═══════════════════════════════ HOME ══════════════════════════════ */
-/* Hero */
-.hero{position:relative;overflow:hidden;background:#06111F;padding:5rem 0 0;display:flex;flex-direction:column}
-.hero-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;pointer-events:none;user-select:none}
-.hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,17,31,.5) 0%,rgba(6,17,31,.7) 55%,rgba(6,17,31,.95) 100%);pointer-events:none}
-.hero-body{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 1.5rem 5.5rem;text-align:center;display:flex;flex-direction:column;align-items:center}
-.hero-logo-ring{width:88px;height:88px;border-radius:50%;padding:4px;background:linear-gradient(135deg,rgba(244,190,94,.7),rgba(244,190,94,.15));margin-bottom:1.5rem;box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 8px rgba(244,190,94,.08)}
-.hero-logo-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.38rem 1rem;background:rgba(244,190,94,.12);border:1px solid rgba(244,190,94,.3);border-radius:99px;font-size:.68rem;font-weight:700;color:#F4BE5E;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.35rem}
-.hero-eyebrow svg{width:12px;height:12px}
-.hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5.5vw,4.25rem);font-weight:800;color:#fff;line-height:1.08;margin-bottom:1.1rem;text-shadow:0 4px 24px rgba(0,0,0,.5)}
-.hero-title .accent{background:linear-gradient(135deg,#F9D98C 0%,#DDA13B 55%,#F4BE5E 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero-sub{font-size:1.05rem;color:rgba(255,255,255,.75);line-height:1.75;max-width:570px;margin-bottom:2.25rem}
-.hero-cta{display:flex;gap:.875rem;justify-content:center;flex-wrap:wrap}
-.next-pill{margin-top:1.75rem;display:inline-flex;align-items:center;gap:.8rem;padding:.5rem 1.1rem;background:rgba(255,255,255,.07);border:1px solid rgba(244,190,94,.25);border-radius:99px;color:rgba(255,255,255,.88);font-size:.82rem;flex-wrap:wrap;justify-content:center}
-.next-pill .dot{width:7px;height:7px;border-radius:50%;background:#F4BE5E;box-shadow:0 0 0 4px rgba(244,190,94,.22);flex-shrink:0}
-.next-pill strong{color:#F4BE5E}
+/* ── HERO SECTION ──────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--navy-900);
+  padding: 4.5rem 0 5.5rem;
+}
+.hero-art {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .78; pointer-events: none;
+}
+.hero-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(14, 26, 43, .45) 0%, rgba(23, 40, 63, .72) 100%);
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1180px; margin: 0 auto; padding: 0 1.5rem;
+  display: grid; grid-template-columns: 1.25fr .75fr; gap: 3rem; align-items: center;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .38rem .95rem;
+  border: 1px solid rgba(198, 166, 106, .45);
+  border-radius: var(--radius-full);
+  background: rgba(23, 40, 63, .6);
+  color: var(--gold-400);
+  font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+.hero-eyebrow svg { width: 13px; height: 13px; }
+.hero-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.65rem, 5.2vw, 4.4rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  margin-bottom: 1.15rem;
+}
+.hero-title span { color: var(--gold-500); display: block; }
+.hero-subtitle {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, .82);
+  line-height: 1.75;
+  max-width: 560px;
+  margin-bottom: 2rem;
+}
+.hero-actions { display: flex; gap: .85rem; flex-wrap: wrap; }
 
-/* Quick Bar */
-.qbar-outer{max-width:1120px;margin:-40px auto 0;padding:0 1.5rem;position:relative;z-index:10}
-.qbar{background:#fff;border:1px solid #E8EAED;border-radius:16px;box-shadow:0 20px 44px -10px rgba(8,17,38,.14);display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
-.qbar-cell{display:flex;align-items:center;gap:.9rem;padding:1.2rem 1.35rem;border-right:1px solid #F1F3F5;transition:background .15s}
-.qbar-cell:last-child{border-right:none}
-.qbar-cell:hover{background:#FAFBFC}
-.qi{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.qi svg{width:20px;height:20px}
-.qt strong{display:block;font-size:.9rem;font-weight:700;color:#0F172A}
-.qt span{display:block;font-size:.75rem;color:#64748B;margin-top:2px}
+.hero-emblem-card {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(198, 166, 106, .32);
+  border-radius: var(--radius-xl);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.hero-emblem-card img {
+  width: 156px; height: 156px; margin: 0 auto 1.1rem;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--gold-500);
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(14, 26, 43, .45);
+}
+.hero-emblem-card h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.35rem; font-weight: 600; color: #fff; margin-bottom: .25rem;
+}
+.hero-emblem-card p { font-size: .8rem; color: var(--gold-400); }
 
-/* Home body */
-.hbody{max-width:1120px;margin:0 auto;padding:3rem 1.5rem 2rem}
+/* ── STATS STRIP ───────────────────────────────────────────────── */
+.stats-wrap { max-width: 1180px; margin: -2.5rem auto 0; padding: 0 1.5rem; position: relative; z-index: 10; }
+.stats-grid {
+  background: #fff;
+  border: 1px solid var(--ivory-200);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.stat-cell {
+  padding: 1.35rem 1.4rem;
+  border-right: 1px solid var(--ivory-200);
+  display: flex; align-items: center; gap: .9rem;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-ic {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: var(--ivory-100); border: 1px solid var(--ivory-200);
+  color: var(--navy-900);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stat-ic svg { width: 20px; height: 20px; color: var(--gold-700); }
+.stat-cell strong { display: block; font-size: 1.1rem; font-weight: 700; color: var(--navy-900); line-height: 1.25; }
+.stat-cell span   { display: block; font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
 
-/* ── CHOIR BANNER ─────────────────────────────────── */
-.choir-banner-section{margin-bottom:2.5rem}
-.choir-banner-section .cb-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:#0F172A;margin-bottom:1rem;display:flex;align-items:center;gap:.625rem}
-.choir-banner-section .cb-title svg{width:22px;height:22px;color:#D97706}
-.choir-banner-img{width:100%;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 20px 48px -8px rgba(8,17,38,.2);border:1px solid rgba(244,190,94,.18)}
-.choir-banner-img img{width:100%;height:auto;display:block;min-height:200px;object-fit:cover}
-.choir-banner-img .banner-caption{position:absolute;bottom:0;left:0;right:0;padding:1.25rem 1.75rem;background:linear-gradient(0deg,rgba(6,11,24,.88) 0%,transparent 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.choir-banner-img .banner-caption h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#fff;line-height:1.3}
-.choir-banner-img .banner-caption p{font-size:.8rem;color:rgba(255,255,255,.65);margin-top:.25rem}
-.choir-banner-img .banner-caption .voice-row{display:flex;gap:.5rem;flex-wrap:wrap}
-.voice-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border-radius:99px;font-size:.72rem;font-weight:700;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.9);background:rgba(255,255,255,.1);backdrop-filter:blur(6px)}
+/* ── SHARED SECTION WRAP ───────────────────────────────────────── */
+.home-section { max-width: 1180px; margin: 0 auto; padding: 4.25rem 1.5rem 0; }
+.sec-head { margin-bottom: 2rem; }
+.sec-head.center { text-align: center; max-width: 640px; margin-left: auto; margin-right: auto; }
+.sec-kicker {
+  display: inline-block;
+  font-size: .72rem; font-weight: 700; color: var(--gold-700);
+  text-transform: uppercase; letter-spacing: .12em; margin-bottom: .5rem;
+}
+.sec-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700; color: var(--navy-900); line-height: 1.15; margin-bottom: .6rem;
+}
+.sec-desc { font-size: .95rem; color: var(--text-muted); line-height: 1.7; }
 
-/* 2-col cards */
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem}
+/* ── INTRO / ABOUT ─────────────────────────────────────────────── */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1.15fr; gap: 2.5rem; align-items: center;
+  background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-xl);
+  padding: 2.25rem; box-shadow: var(--shadow-xs);
+}
+.about-art img { width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--ivory-200); }
+.about-pillars { display: grid; grid-template-columns: 1fr; gap: .9rem; margin-top: 1.5rem; }
+.pillar-item {
+  display: flex; align-items: flex-start; gap: .85rem;
+  padding: .9rem 1rem; background: var(--ivory-50);
+  border: 1px solid var(--ivory-200); border-radius: var(--radius);
+}
+.pillar-ic {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--navy-900); color: var(--gold-400);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.pillar-ic svg { width: 16px; height: 16px; }
+.pillar-item strong { display: block; font-size: .9rem; color: var(--navy-900); margin-bottom: .15rem; }
+.pillar-item p { font-size: .83rem; color: var(--text-muted); line-height: 1.55; }
 
-/* Event row */
-.ev-row{display:flex;align-items:center;gap:1rem;padding:.9rem .75rem;margin:0 -.75rem;border-bottom:1px solid #F1F5F9;cursor:pointer;transition:background .12s;border-radius:10px;text-align:left;width:calc(100% + 1.5rem)}
-.ev-row:last-child{border-bottom:none}
-.ev-row:hover{background:#F8FAFC}
-.ev-dblock{min-width:54px;padding:.5rem .4rem;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:11px;text-align:center;flex-shrink:0;transition:all .12s}
-.ev-row:hover .ev-dblock{background:#1E3A8A;border-color:#1E3A8A}
-.ev-dblock .ed{display:block;font-size:1.4rem;font-weight:800;color:#1E3A8A;line-height:1}
-.ev-dblock .em{display:block;font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
-.ev-row:hover .ev-dblock .ed{color:#fff}
-.ev-row:hover .ev-dblock .em{color:#F4BE5E}
-.ev-inf{flex:1;min-width:0}
-.ev-inf .et{display:flex;align-items:center;gap:.4rem;margin-bottom:.3rem;flex-wrap:wrap}
-.ev-inf h4{font-size:.9rem;font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ev-inf p{font-size:.76rem;color:#64748B;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-top:2px}
-.ev-inf p svg{width:12px;height:12px}
-.ev-arr svg{width:15px;height:15px;color:#CBD5E1;transition:transform .12s}
-.ev-row:hover .ev-arr svg{transform:translateX(3px);color:#1E3A8A}
+/* ── THREE ARCHANGELS ──────────────────────────────────────────── */
+.arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.arch-card {
+  background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-xl);
+  padding: 1.75rem 1.5rem; display: flex; flex-direction: column;
+  border-top: 3px solid var(--gold-500);
+  box-shadow: var(--shadow-xs);
+}
+.arch-seal {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--ivory-100); border: 1px solid var(--gold-200);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--navy-900); margin-bottom: 1.1rem;
+}
+.arch-seal svg { width: 22px; height: 22px; color: var(--gold-700); }
+.arch-role { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-700); margin-bottom: .3rem; }
+.arch-card h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.55rem; font-weight: 700; color: var(--navy-900); margin-bottom: .6rem;
+}
+.arch-card p { font-size: .875rem; color: var(--text-muted); line-height: 1.7; flex: 1; }
+.arch-latin {
+  margin-top: 1.15rem; padding-top: .85rem; border-top: 1px solid var(--ivory-200);
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic;
+  font-size: .95rem; color: var(--navy-900);
+}
 
-/* Ann row */
-.an-row{display:block;padding:.95rem .75rem;margin:0 -.75rem;border-bottom:1px solid #F1F5F9;border-radius:10px;transition:background .12s}
-.an-row:last-child{border-bottom:none}
-.an-row:hover{background:#F8FAFC}
-.an-meta{display:flex;align-items:center;gap:.45rem;margin-bottom:.38rem;flex-wrap:wrap}
-.an-meta time{font-size:.7rem;color:#94A3B8;margin-left:auto}
-.an-row h4{font-size:.9rem;font-weight:700;color:#0F172A;margin-bottom:.25rem}
-.an-row p{font-size:.8rem;color:#475569;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ── FOUR VOICE PARTS ──────────────────────────────────────────── */
+.voices-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.voice-card {
+  background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-lg);
+  padding: 1.35rem 1.25rem; text-align: left;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  position: relative;
+}
+.voice-card:hover, .voice-card.playing { border-color: var(--navy-900); box-shadow: var(--shadow); }
+.voice-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .85rem; }
+.voice-mark {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; font-weight: 700;
+}
+.voice-play-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--ivory-200); background: var(--ivory-50);
+  color: var(--navy-900); display: flex; align-items: center; justify-content: center;
+}
+.voice-play-btn svg { width: 13px; height: 13px; }
+.voice-card.playing .voice-play-btn { background: var(--navy-900); color: var(--gold-400); border-color: var(--navy-900); }
+.voice-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy-900); margin-bottom: .2rem; }
+.voice-sub { display: block; font-size: .75rem; font-weight: 600; color: var(--gold-700); margin-bottom: .5rem; }
+.voice-card p { font-size: .83rem; color: var(--text-muted); line-height: 1.6; }
 
-/* CTA Banner */
-.cta-wrap{margin-top:2.5rem;border-radius:18px;overflow:hidden;position:relative;background:#060E23;border:1px solid rgba(244,190,94,.22);box-shadow:0 20px 48px -8px rgba(8,17,38,.25)}
-.cta-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;pointer-events:none}
-.cta-scrim{position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,13,31,.88) 0%,rgba(14,27,66,.72) 100%);pointer-events:none}
-.cta-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;padding:2.5rem 2.75rem}
-.cta-inner h3{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;color:#fff;margin-bottom:.6rem;line-height:1.25}
-.cta-inner p{font-size:.88rem;color:rgba(255,255,255,.72);line-height:1.65;max-width:520px;margin-bottom:1.1rem}
-.cta-voices{display:flex;gap:.5rem;flex-wrap:wrap}
-.cta-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border-radius:99px;font-size:.75rem;font-weight:700;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.88);background:rgba(255,255,255,.08)}
-.cta-actions{display:flex;flex-direction:column;gap:.65rem;min-width:200px}
+/* ── SCHEDULE & ANNOUNCEMENTS ──────────────────────────────────── */
+.feed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.ev-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .95rem 0; border-bottom: 1px solid var(--ivory-200);
+  width: 100%; text-align: left; cursor: pointer;
+}
+.ev-row:last-child { border-bottom: none; }
+.ev-date-box {
+  min-width: 56px; padding: .5rem .4rem;
+  background: var(--ivory-100); border: 1px solid var(--ivory-200);
+  border-radius: 10px; text-align: center; flex-shrink: 0;
+}
+.ev-date-box strong { display: block; font-size: 1.35rem; font-weight: 700; color: var(--navy-900); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ev-date-box span   { display: block; font-size: .66rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+.ev-info { flex: 1; min-width: 0; }
+.ev-info h4 { font-size: .95rem; font-weight: 700; color: var(--navy-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .25rem; }
+.ev-info p  { font-size: .8rem; color: var(--text-muted); margin-top: 2px; }
 
-/* Modal */
-.ev-modal-overlay{display:none;position:fixed;inset:0;background:rgba(6,13,31,.72);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:1rem}
-.ev-modal-overlay.open{display:flex}
-.ev-modal{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.35);animation:modalIn .2s ease}
-@keyframes modalIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-.ev-modal-head{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid #F1F5F9;position:sticky;top:0;background:#fff;z-index:5;border-radius:18px 18px 0 0}
-.ev-modal-head h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#0F172A}
-.ev-modal-close{width:32px;height:32px;border-radius:8px;background:#F1F5F9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748B;transition:background .12s}
-.ev-modal-close:hover{background:#E2E8F0}
-.ev-modal-close svg{width:16px;height:16px}
-.ev-modal-body{padding:1.35rem 1.5rem}
-.ev-modal-meta{display:flex;flex-wrap:wrap;gap:.625rem;margin-bottom:1.1rem}
-.ev-modal-meta span{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#475569}
-.ev-modal-meta svg{width:14px;height:14px;color:#94A3B8}
-.ev-song-grid{display:grid;grid-template-columns:auto 1fr;gap:.45rem .875rem;font-size:.85rem;margin-top:.5rem}
-.ev-song-grid dt{color:#94A3B8;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding-top:2px;white-space:nowrap}
-.ev-song-grid dd{color:#1E293B;font-weight:500;margin:0}
-.ev-song-grid dd.empty{color:#CBD5E1;font-style:italic;font-weight:400}
+.ann-row { display: block; padding: .95rem 0; border-bottom: 1px solid var(--ivory-200); text-align: left; width: 100%; cursor: pointer; }
+.ann-row:last-child { border-bottom: none; }
+.ann-row h4 { font-size: .95rem; font-weight: 700; color: var(--navy-900); margin: .3rem 0 .2rem; }
+.ann-row p  { font-size: .83rem; color: var(--text-muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* Responsive */
-@media(max-width:1024px){.two-col{grid-template-columns:1fr}}
-@media(max-width:960px){.qbar{grid-template-columns:repeat(2,1fr)}.qbar-cell:nth-child(2){border-right:none}.qbar-cell:nth-child(1),.qbar-cell:nth-child(2){border-bottom:1px solid #F1F3F5}}
-@media(max-width:768px){.hero{padding:3.5rem 0 0}.hero-body{padding-bottom:3.5rem}.qbar-outer{margin-top:-24px}.hbody{padding-top:2.25rem}.cta-inner{grid-template-columns:1fr;padding:2rem 1.5rem}.cta-actions{flex-direction:row;flex-wrap:wrap;min-width:auto}.choir-banner-img .banner-caption{flex-direction:column;align-items:flex-start}}
-@media(max-width:540px){.qbar{grid-template-columns:1fr}.qbar-cell{border-right:none;border-bottom:1px solid #F1F3F5}.qbar-cell:last-child{border-bottom:none}.two-col{grid-template-columns:1fr}}
+/* ── JOIN CTA ──────────────────────────────────────────────────── */
+.join-banner {
+  position: relative; overflow: hidden;
+  background: var(--navy-900);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(198, 166, 106, .38);
+  padding: 2.75rem;
+  display: grid; grid-template-columns: 1.4fr auto; gap: 2rem; align-items: center;
+}
+.join-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; pointer-events: none; }
+.join-banner > *:not(.join-banner-art) { position: relative; z-index: 2; }
+.join-banner h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.75rem, 3vw, 2.3rem); font-weight: 700; color: #fff; margin-bottom: .5rem;
+}
+.join-banner p { font-size: .93rem; color: rgba(255, 255, 255, .82); line-height: 1.7; max-width: 560px; }
+
+@media (max-width: 1024px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  .hero-subtitle { margin-left: auto; margin-right: auto; }
+  .hero-actions { justify-content: center; }
+  .hero-emblem-card { max-width: 340px; margin: 0 auto; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-cell:nth-child(2) { border-right: none; }
+  .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--ivory-200); }
+  .about-grid, .feed-grid { grid-template-columns: 1fr; }
+  .arch-grid { grid-template-columns: 1fr; }
+  .voices-wrap { grid-template-columns: repeat(2, 1fr); }
+  .join-banner { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+}
+@media (max-width: 640px) {
+  .hero { padding: 3.25rem 0 4.25rem; }
+  .stats-wrap { padding: 0 1rem; margin-top: -1.75rem; }
+  .home-section { padding: 3rem 1rem 0; }
+  .stats-grid, .voices-wrap { grid-template-columns: 1fr; }
+  .stat-cell { border-right: none; border-bottom: 1px solid var(--ivory-200); }
+  .stat-cell:last-child { border-bottom: none; }
+  .about-grid { padding: 1.35rem; }
+}
 </style>
 
-<!-- ═══════════════════ HERO ═══════════════════ -->
-<section class="hero" aria-label="Ca Đoàn Thiên Thần">
-  <img src="/assets/images/hero-sanctuary.svg" alt="" class="hero-bg-img" aria-hidden="true"
-       onerror="this.style.opacity=0"/>
+<!-- 1. HERO SECTION -->
+<section class="hero" aria-label="Giới thiệu Ca Đoàn Thiên Thần">
+  <img src="/assets/images/hero-sanctuary.svg?v=20261209" alt="" class="hero-art" aria-hidden="true"/>
   <div class="hero-scrim" aria-hidden="true"></div>
-  <div class="hero-body">
-    <div class="hero-logo-ring">
-      <img src="/assets/logo.png" alt="Logo Ca Đoàn Thiên Thần"
-           onerror="this.closest('.hero-logo-ring').style.display='none'"/>
-    </div>
-    <div class="hero-eyebrow">
-      <i data-lucide="church"></i>
-      Giáo xứ Bắc Hòa &nbsp;·&nbsp; Giáo hạt Phú Thịnh &nbsp;·&nbsp; Giáo phận Xuân Lộc
-    </div>
-    <h1 class="hero-title">Ca Đoàn <span class="accent">Thiên Thần</span></h1>
-    <p class="hero-sub">
-      Hiệp thông phụng sự Thiên Chúa qua âm nhạc và thánh ca phụng vụ,<br/>
-      dưới sự bảo trợ của Ba Tổng Lãnh Thiên Thần Gabriel, Michael và Raphael.
-    </p>
-    <div class="hero-cta">
-      <a href="/lich"     class="btn btn-gold btn-lg"><i data-lucide="calendar-days"></i> Xem lịch hát lễ</a>
-      <a href="/gia-nhap" class="btn btn-glass btn-lg"><i data-lucide="music-4"></i> Đăng ký gia nhập</a>
-    </div>
-    <?php if ($nextEv):
-      $nextDt = new DateTime($nextEv['starts_at']); ?>
-      <div class="next-pill">
-        <span class="dot" aria-hidden="true"></span>
-        Sắp diễn ra: <strong><?= htmlspecialchars($nextEv['title']) ?></strong>
-        <span>·</span>
-        <span><?= $nextDt->format('H:i · d/m/Y') ?></span>
+
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">
+        <i data-lucide="church"></i>
+        Giáo xứ Bắc Hòa · Giáo hạt Phú Thịnh · Giáo phận Xuân Lộc
       </div>
-    <?php endif; ?>
+      <h1 class="hero-title">
+        CA ĐOÀN <span>THIÊN THẦN</span>
+      </h1>
+      <p class="hero-subtitle">
+        Hiệp thông phụng sự Thiên Chúa qua âm nhạc và thánh ca phụng vụ, nâng tâm hồn cộng đoàn lên cùng Chúa trong từng Thánh lễ tại Nhà thờ Bắc Hòa.
+      </p>
+      <div class="hero-actions">
+        <a href="#gioi-thieu" class="btn btn-glass btn-lg"><i data-lucide="compass"></i> Khám phá ca đoàn</a>
+        <a href="/gia-nhap" class="btn btn-gold btn-lg"><i data-lucide="music-4"></i> Gia nhập ca đoàn</a>
+      </div>
+    </div>
+
+    <div class="hero-emblem-card">
+      <img src="/assets/logo.png" alt="Huy hiệu Ca Đoàn Thiên Thần — Ba Tổng Lãnh Thiên Thần"/>
+      <h2>Ba Tổng Lãnh Thiên Thần</h2>
+      <p>Gabriel · Michael · Raphael</p>
+    </div>
   </div>
 </section>
 
-<!-- ═══════════════ QUICK BAR ═══════════════════ -->
-<div class="qbar-outer">
-  <div class="qbar">
-    <div class="qbar-cell">
-      <div class="qi" style="background:#FEF3C7;color:#D97706"><i data-lucide="music"></i></div>
-      <div class="qt"><strong>Tập hát hàng tuần</strong><span>Thứ Bảy · 19:00</span></div>
+<!-- 2. THỐNG KÊ -->
+<div class="stats-wrap">
+  <div class="stats-grid" role="region" aria-label="Thông tin tổng quan ca đoàn">
+    <div class="stat-cell">
+      <div class="stat-ic"><i data-lucide="users"></i></div>
+      <div>
+        <strong class="tabular-nums"><?= $member_count !== null ? htmlspecialchars((string)$member_count) . ' Ca viên' : 'Đang cập nhật' ?></strong>
+        <span>Thành viên trong danh sách</span>
+      </div>
     </div>
-    <div class="qbar-cell">
-      <div class="qi" style="background:#EFF6FF;color:#1E3A8A"><i data-lucide="church"></i></div>
-      <div class="qt"><strong>Thánh lễ Chúa Nhật</strong><span>05:00 &amp; 09:00</span></div>
-    </div>
-    <div class="qbar-cell">
-      <div class="qi" style="background:#ECFDF5;color:#065F46"><i data-lucide="users"></i></div>
-      <div class="qt">
-        <strong><?= !empty($member_count) ? htmlspecialchars((string)$member_count).' Ca viên' : '4 Bè Hòa Ca' ?></strong>
+    <div class="stat-cell">
+      <div class="stat-ic"><i data-lucide="music-4"></i></div>
+      <div>
+        <strong>4 Bè hát</strong>
         <span>Soprano · Alto · Tenor · Bass</span>
       </div>
     </div>
-    <div class="qbar-cell">
-      <div class="qi" style="background:#F5F3FF;color:#6D28D9"><i data-lucide="map-pin"></i></div>
-      <div class="qt"><strong>Nhà thờ Bắc Hòa</strong><span>Xuân Lộc, Đồng Nai</span></div>
+    <div class="stat-cell">
+      <div class="stat-ic"><i data-lucide="calendar-clock"></i></div>
+      <div>
+        <strong>Thứ Bảy · 19:00</strong>
+        <span>Tập hát định kỳ hàng tuần</span>
+      </div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-ic"><i data-lucide="church"></i></div>
+      <div>
+        <strong>Chúa Nhật · 05:00 &amp; 09:00</strong>
+        <span>
+          <?php if ($upcoming_count !== null || $announcement_count !== null): ?>
+            <?= (int)($upcoming_count ?? 0) ?> lịch sắp tới · <?= (int)($announcement_count ?? 0) ?> thông báo
+          <?php else: ?>
+            Nhà thờ Bắc Hòa, Xuân Lộc
+          <?php endif; ?>
+        </span>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ═══════════════ BODY ═══════════════════ -->
-<div class="hbody">
-
-  <!-- ── CHOIR BANNER (ảnh sáng tạo trung tâm) ── -->
-  <div class="choir-banner-section">
-    <div class="cb-title">
-      <i data-lucide="sparkles"></i>
-      Ca Đoàn Thiên Thần trong thánh đường
+<!-- 3. GIỚI THIỆU CA ĐOÀN -->
+<section class="home-section" id="gioi-thieu">
+  <div class="about-grid">
+    <div class="about-art">
+      <img src="/assets/images/choir-voices.svg?v=20261209" alt="Minh họa sách thánh ca và bốn bè hòa âm"/>
     </div>
-    <div class="choir-banner-img">
-      <img src="/assets/images/choir-banner.svg" alt="Ca Đoàn Thiên Thần hát trong thánh đường — kính màu, nến sáng, nốt nhạc"
-           loading="lazy"/>
-      <div class="banner-caption">
-        <div>
-          <h3>✝ Laudate Dominum in Chordis et Organo</h3>
-          <p>Hát ngợi khen Chúa bằng đàn dây và phong cầm · Tv 150</p>
+    <div>
+      <span class="sec-kicker">Về chúng tôi</span>
+      <h2 class="sec-title">Sứ mạng &amp; Tinh thần phục vụ</h2>
+      <p class="sec-desc">
+        Ca Đoàn Thiên Thần trực thuộc <strong>Giáo xứ Bắc Hòa, Giáo hạt Phú Thịnh, Giáo phận Xuân Lộc</strong>. Với tâm tình <em>"Hát hay là cầu nguyện hai lần"</em>, ca đoàn quy tụ các bạn trẻ và anh chị em yêu thích thánh nhạc cùng nhau tập luyện nghiêm túc và phục vụ Thánh lễ mỗi tuần.
+      </p>
+      <div class="about-pillars">
+        <div class="pillar-item">
+          <div class="pillar-ic"><i data-lucide="sparkles"></i></div>
+          <div>
+            <strong>Phụng vụ trang nghiêm</strong>
+            <p>Tuyển chọn và chuẩn bị bài hát đúng mùa phụng vụ, giúp cộng đoàn hiệp dâng Thánh lễ sốt sắng.</p>
+          </div>
         </div>
-        <div class="voice-row">
-          <span class="voice-pill" style="border-color:rgba(236,72,153,.35);color:#F9A8D4">Soprano</span>
-          <span class="voice-pill" style="border-color:rgba(139,92,246,.35);color:#C4B5FD">Alto</span>
-          <span class="voice-pill" style="border-color:rgba(59,130,246,.35);color:#93C5FD">Tenor</span>
-          <span class="voice-pill" style="border-color:rgba(16,185,129,.35);color:#6EE7B7">Bass</span>
+        <div class="pillar-item">
+          <div class="pillar-ic"><i data-lucide="heart-handshake"></i></div>
+          <div>
+            <strong>Hiệp thông &amp; Kỷ luật</strong>
+            <p>Duy trì tập hát đều đặn tối Thứ Bảy lúc 19:00, gắn kết tình huynh đệ và nâng đỡ nhau trong đời sống đức tin.</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ── 2-COL: Lịch sắp tới + Thông báo ── -->
-  <div class="two-col">
+<!-- 4. BA TỔNG LÃNH THIÊN THẦN -->
+<section class="home-section" id="bon-mang">
+  <div class="sec-head center">
+    <span class="sec-kicker">Đấng Bảo Trợ</span>
+    <h2 class="sec-title">Ba Tổng Lãnh Thiên Thần</h2>
+    <p class="sec-desc">Ca đoàn nhận Ba Tổng Lãnh Thiên Thần làm bổn mạng, noi gương tinh thần sứ giả, trung tín và đồng hành.</p>
+  </div>
 
-    <!-- Lịch -->
+  <div class="arch-grid">
+    <article class="arch-card">
+      <div class="arch-seal"><i data-lucide="feather"></i></div>
+      <span class="arch-role">Sứ giả Tin Mừng</span>
+      <h3>Thánh Gabriel</h3>
+      <p>Biểu tượng cho lời ca loan báo Tin Mừng cứu độ, nhắc nhở mỗi ca viên cất tiếng hát với tâm hồn thanh sạch và lòng hân hoan.</p>
+      <div class="arch-latin">Fortitudo Dei — Sức mạnh của Thiên Chúa</div>
+    </article>
+
+    <article class="arch-card">
+      <div class="arch-seal"><i data-lucide="shield"></i></div>
+      <span class="arch-role">Đấng Bảo Trợ Kiên Trung</span>
+      <h3>Thánh Michael</h3>
+      <p>Gương mẫu lòng trung tín và sự vững vàng trong đức tin, gìn giữ ca đoàn luôn hiệp nhất và bền bỉ trong sứ vụ phụng vụ.</p>
+      <div class="arch-latin">Quis ut Deus — Ai bằng Thiên Chúa</div>
+    </article>
+
+    <article class="arch-card">
+      <div class="arch-seal"><i data-lucide="heart"></i></div>
+      <span class="arch-role">Thiên Thần Đồng Hành</span>
+      <h3>Thánh Raphael</h3>
+      <p>Đồng hành và nâng đỡ cộng đoàn trên hành trình đức tin, đem lại sự bình an và chữa lành tâm hồn qua từng cung bậc thánh ca.</p>
+      <div class="arch-latin">Medicina Dei — Phương dược của Thiên Chúa</div>
+    </article>
+  </div>
+</section>
+
+<!-- 5. BỐN BÈ HÁT -->
+<section class="home-section" id="bon-be">
+  <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap">
+    <div>
+      <span class="sec-kicker">Cơ cấu hợp xướng</span>
+      <h2 class="sec-title">Bốn Bè Hòa Ca</h2>
+      <p class="sec-desc">Mỗi chất giọng là một phần không thể thiếu để tạo nên sự hòa quyện trọn vẹn.</p>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="playFullChord()">
+      <i data-lucide="volume-2"></i> Nghe hòa âm 4 bè
+    </button>
+  </div>
+
+  <div class="voices-wrap">
+    <div class="voice-card" id="vc-soprano">
+      <div class="voice-head">
+        <div class="voice-mark" style="background:#F9EDF2;color:#9E3B62">S</div>
+        <button type="button" class="voice-play-btn" onclick="playVoice(523.25, 'vc-soprano')" aria-label="Nghe nốt Soprano"><i data-lucide="play"></i></button>
+      </div>
+      <h3>Soprano</h3>
+      <span class="voice-sub">Nữ cao · Âm vực C4 – A5</span>
+      <p>Đảm nhận giai điệu chính, mang lại sự trong sáng và bay bổng cho tác phẩm hợp xướng.</p>
+    </div>
+
+    <div class="voice-card" id="vc-alto">
+      <div class="voice-head">
+        <div class="voice-mark" style="background:#EFEBF8;color:#5B4B8A">A</div>
+        <button type="button" class="voice-play-btn" onclick="playVoice(329.63, 'vc-alto')" aria-label="Nghe nốt Alto"><i data-lucide="play"></i></button>
+      </div>
+      <h3>Alto</h3>
+      <span class="voice-sub">Nữ trầm · Âm vực F3 – D5</span>
+      <p>Chất giọng ấm áp, dầy dặn, tạo nền hòa âm mượt mà kết nối giữa bè cao và bè trầm.</p>
+    </div>
+
+    <div class="voice-card" id="vc-tenor">
+      <div class="voice-head">
+        <div class="voice-mark" style="background:#E9F0F8;color:#2B5584">T</div>
+        <button type="button" class="voice-play-btn" onclick="playVoice(261.63, 'vc-tenor')" aria-label="Nghe nốt Tenor"><i data-lucide="play"></i></button>
+      </div>
+      <h3>Tenor</h3>
+      <span class="voice-sub">Nam cao · Âm vực C3 – G4</span>
+      <p>Giọng nam vang sáng, uyển chuyển, đem lại điểm nhấn trang trọng cho các câu xướng đáp.</p>
+    </div>
+
+    <div class="voice-card" id="vc-bass">
+      <div class="voice-head">
+        <div class="voice-mark" style="background:#E8F3EE;color:#26684E">B</div>
+        <button type="button" class="voice-play-btn" onclick="playVoice(130.81, 'vc-bass')" aria-label="Nghe nốt Bass"><i data-lucide="play"></i></button>
+      </div>
+      <h3>Bass</h3>
+      <span class="voice-sub">Nam trầm · Âm vực E2 – E4</span>
+      <p>Trụ cột vững chãi của toàn ca đoàn, giữ nhịp điệu và chiều sâu trầm hùng cho bản thánh ca.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 & 7. LỊCH SINH HOẠT SẮP TỚI + THÔNG BÁO MỚI NHẤT -->
+<section class="home-section">
+  <div class="feed-grid">
+    <!-- Lịch sắp tới -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">
-          <div class="icon-wrap" style="background:#EFF6FF;color:#1E3A8A"><i data-lucide="calendar-days"></i></div>
-          Lịch sắp tới
+          <div class="icon-wrap" style="background:var(--navy-50);color:var(--navy-900)"><i data-lucide="calendar-days"></i></div>
+          Lịch sinh hoạt sắp tới
         </div>
-        <a href="/lich" class="btn btn-ghost btn-xs" style="color:#1E3A8A">
-          Xem tất cả <i data-lucide="arrow-right"></i>
-        </a>
+        <a href="/lich" class="btn btn-ghost btn-xs">Xem tất cả <i data-lucide="arrow-right"></i></a>
       </div>
       <div class="card-body" style="padding:.5rem 1.5rem">
         <?php if (empty($upcoming_events)): ?>
-          <div class="empty-state" style="padding:2rem 1rem;margin:.5rem 0">
-            <div class="empty-icon"><i data-lucide="calendar-x"></i></div>
-            <h4>Chưa có lịch sắp tới</h4>
-            <p>Ban Điều Hành chưa cập nhật lịch tập hoặc phụng vụ.</p>
+          <div class="empty-state" style="margin:.85rem 0;padding:2.25rem 1rem">
+            <div class="empty-icon"><i data-lucide="calendar"></i></div>
+            <h4>Hiện chưa có lịch mới được đăng</h4>
+            <p>Lịch cố định hàng tuần: Tập hát Thứ Bảy 19:00 · Thánh lễ Chúa Nhật 05:00 &amp; 09:00.</p>
           </div>
         <?php else: ?>
           <?php foreach ($upcoming_events as $ev):
             $dt = new DateTime($ev['starts_at']);
-            $isLit = $ev['kind'] === 'liturgy';
-            $payload = htmlspecialchars(json_encode([
-              'title'    => $ev['title'],
-              'kind'     => $isLit ? 'Phụng vụ' : 'Tập hát',
-              'time'     => $vnDays[(int)$dt->format('w')].', '.$dt->format('H:i · d/m/Y'),
-              'location' => $ev['location'] ?? '',
-              'notes'    => $ev['notes'] ?? '',
-              'is_lit'   => $isLit,
-              'songs'    => [
-                'Nhập Lễ'          => $ev['entrance']   ?? '',
-                'Đáp Ca'           => $ev['psalm']      ?? '',
-                'Tung Hô Tin Mừng' => $ev['alleluia']   ?? '',
-                'Dâng Lễ'          => $ev['offertory']  ?? '',
-                'Hiệp Lễ'          => $ev['communion']  ?? '',
-                'Kết Lễ'           => $ev['recessional'] ?? '',
+            $vnDay = $vnDays[(int)$dt->format('w')];
+            $isLiturgy = $ev['kind'] === 'liturgy';
+            $evPayload = htmlspecialchars(json_encode([
+              'title'      => $ev['title'],
+              'kind'       => $isLiturgy ? 'Phụng vụ' : 'Tập hát',
+              'time'       => $vnDay . ', ' . $dt->format('d/m/Y · H:i'),
+              'location'   => $ev['location'] ?? '',
+              'notes'      => $ev['notes'] ?? '',
+              'is_liturgy' => $isLiturgy,
+              'songs'      => [
+                'Nhập Lễ' => $ev['entrance'] ?? '', 'Đáp Ca' => $ev['psalm'] ?? '',
+                'Tung Hô Tin Mừng' => $ev['alleluia'] ?? '', 'Dâng Lễ' => $ev['offertory'] ?? '',
+                'Hiệp Lễ' => $ev['communion'] ?? '', 'Kết Lễ' => $ev['recessional'] ?? '',
               ],
             ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
           ?>
-            <button type="button" class="ev-row" onclick='openEvModal(<?= $payload ?>)'>
-              <div class="ev-dblock">
-                <span class="ed"><?= $dt->format('d') ?></span>
-                <span class="em">Th<?= $dt->format('m') ?></span>
+            <button type="button" class="ev-row" onclick='openEventModal(<?= $evPayload ?>)'>
+              <div class="ev-date-box">
+                <strong><?= $dt->format('d') ?></strong>
+                <span>Th<?= $dt->format('m') ?></span>
               </div>
-              <div class="ev-inf">
-                <div class="et">
-                  <span class="badge <?= $isLit?'badge-navy':'badge-green' ?>"><?= $isLit?'Phụng vụ':'Tập hát' ?></span>
-                  <span style="font-size:.72rem;color:#94A3B8"><?= $vnDays[(int)$dt->format('w')] ?></span>
-                </div>
+              <div class="ev-info">
+                <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>"><?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?></span>
                 <h4><?= htmlspecialchars($ev['title']) ?></h4>
-                <p><i data-lucide="clock"></i><?= $dt->format('H:i') ?><?= $ev['location']?' · '.htmlspecialchars($ev['location']):'' ?></p>
+                <p><?= $vnDay ?> · <?= $dt->format('H:i') ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
-              <div class="ev-arr"><i data-lucide="chevron-right"></i></div>
+              <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-soft)"></i>
             </button>
           <?php endforeach; ?>
         <?php endif; ?>
       </div>
-      <div class="card-footer" style="text-align:center">
+      <div class="card-footer">
         <a href="/lich" class="btn btn-outline btn-sm w-full"><i data-lucide="calendar-days"></i> Xem toàn bộ lịch</a>
       </div>
     </div>
 
-    <!-- Thông báo -->
+    <!-- Thông báo mới nhất -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">
-          <div class="icon-wrap" style="background:#FFFBEB;color:#D97706"><i data-lucide="bell"></i></div>
-          Thông báo
+          <div class="icon-wrap" style="background:var(--gold-50);color:var(--gold-700)"><i data-lucide="bell"></i></div>
+          Thông báo mới nhất
           <?php if (($unread_count ?? 0) > 0): ?>
-            <span class="badge badge-red" style="font-size:.62rem"><?= $unread_count ?> mới</span>
+            <span class="badge badge-red"><?= $unread_count ?> mới</span>
           <?php endif; ?>
         </div>
-        <a href="/hop-thu" class="btn btn-ghost btn-xs" style="color:#1E3A8A">
-          Xem tất cả <i data-lucide="arrow-right"></i>
-        </a>
+        <a href="/hop-thu" class="btn btn-ghost btn-xs">Hộp thư <i data-lucide="arrow-right"></i></a>
       </div>
       <div class="card-body" style="padding:.5rem 1.5rem">
         <?php if (empty($announcements)): ?>
-          <div class="empty-state" style="padding:2rem 1rem;margin:.5rem 0">
+          <div class="empty-state" style="margin:.85rem 0;padding:2.25rem 1rem">
             <div class="empty-icon"><i data-lucide="bell-off"></i></div>
-            <h4>Chưa có thông báo</h4>
-            <p>Ban Điều Hành chưa gửi thông báo nào.</p>
+            <h4>Chưa có thông báo mới</h4>
+            <p>Các thông báo chính thức từ Ban Điều Hành sẽ được cập nhật tại đây.</p>
           </div>
         <?php else: ?>
-          <?php foreach ($announcements as $ann): ?>
-            <div class="an-row">
-              <div class="an-meta">
-                <?php if ($ann['pinned']): ?><span class="badge badge-gold" style="font-size:.6rem"><i data-lucide="pin" style="width:9px;height:9px"></i> Ghim</span><?php endif; ?>
-                <?php if (!empty($session_user['user_id']) && empty($ann['is_read'])): ?><span class="badge badge-blue" style="font-size:.6rem">Mới</span><?php endif; ?>
-                <time><?= date('d/m/Y', strtotime($ann['published_at'])) ?></time>
+          <?php foreach ($announcements as $ann):
+            $annPayload = htmlspecialchars(json_encode([
+              'title' => $ann['title'],
+              'date'  => date('d/m/Y · H:i', strtotime($ann['published_at'])),
+              'body'  => $ann['body'],
+              'pinned'=> !empty($ann['pinned']),
+            ], JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+          ?>
+            <button type="button" class="ann-row" onclick='openAnnModal(<?= $annPayload ?>)'>
+              <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+                <?php if ($ann['pinned']): ?><span class="badge badge-gold"><i data-lucide="pin"></i> Ghim</span><?php endif; ?>
+                <?php if (!empty($session_user['user_id']) && empty($ann['is_read'])): ?><span class="badge badge-blue">Mới</span><?php endif; ?>
+                <span class="text-xs text-muted" style="margin-left:auto"><?= date('d/m/Y', strtotime($ann['published_at'])) ?></span>
               </div>
               <h4><?= htmlspecialchars($ann['title']) ?></h4>
-              <p><?= htmlspecialchars(mb_substr($ann['body'], 0, 130)) ?><?= mb_strlen($ann['body'])>130?'…':'' ?></p>
-            </div>
+              <p><?= htmlspecialchars(mb_substr($ann['body'], 0, 140)) ?><?= mb_strlen($ann['body']) > 140 ? '…' : '' ?></p>
+            </button>
           <?php endforeach; ?>
         <?php endif; ?>
       </div>
-      <div class="card-footer" style="text-align:center">
-        <a href="/hop-thu" class="btn btn-outline btn-sm w-full"><i data-lucide="bell"></i> Mở hộp thư</a>
+      <div class="card-footer">
+        <a href="/hop-thu" class="btn btn-outline btn-sm w-full"><i data-lucide="inbox"></i> Xem tất cả thông báo</a>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ── CTA BANNER ── -->
-  <div class="cta-wrap">
-    <img src="/assets/images/sacred-music-banner.svg" alt="" class="cta-bg" aria-hidden="true"
-         onerror="this.style.display='none'"/>
-    <div class="cta-scrim" aria-hidden="true"></div>
-    <div class="cta-inner">
-      <div>
-        <h3>🎶 Bạn muốn tham gia Ca Đoàn Thiên Thần?</h3>
-        <p>Ca Đoàn luôn chào đón những tâm hồn yêu âm nhạc phụng vụ. Chúng tôi có 4 bè giọng — phù hợp với mọi giọng hát, từ nữ cao đến nam trầm.</p>
-        <div class="cta-voices">
-          <span class="cta-pill"><i data-lucide="mic" style="width:12px;height:12px"></i> Soprano</span>
-          <span class="cta-pill"><i data-lucide="mic" style="width:12px;height:12px"></i> Alto</span>
-          <span class="cta-pill"><i data-lucide="mic" style="width:12px;height:12px"></i> Tenor</span>
-          <span class="cta-pill"><i data-lucide="mic" style="width:12px;height:12px"></i> Bass</span>
-        </div>
-      </div>
-      <div class="cta-actions">
-        <?php if (!empty($session_user['user_id'])): ?>
-          <a href="/gia-nhap"   class="btn btn-gold btn-lg"><i data-lucide="file-text"></i> Nộp đơn tham gia</a>
-          <a href="/don-cua-toi" class="btn btn-glass btn-sm">Xem đơn của tôi</a>
-        <?php else: ?>
-          <a href="/register?redirect=/gia-nhap" class="btn btn-gold btn-lg"><i data-lucide="user-plus"></i> Tạo tài khoản</a>
-          <a href="/login?redirect=/gia-nhap"    class="btn btn-glass btn-sm">Đã có tài khoản</a>
-        <?php endif; ?>
-      </div>
+<!-- 8. KÊU GỌI GIA NHẬP -->
+<section class="home-section">
+  <div class="join-banner">
+    <img src="/assets/images/sacred-music-banner.svg?v=20261209" alt="" class="join-banner-art" aria-hidden="true"/>
+    <div>
+      <h2>Đồng hành cùng Ca Đoàn Thiên Thần</h2>
+      <p>
+        Nếu bạn yêu mến thánh nhạc và mong muốn góp tiếng hát phục vụ cộng đoàn Giáo xứ Bắc Hòa, hãy gửi đơn đăng ký trực tuyến hoặc đến tham dự buổi tập hát tối Thứ Bảy lúc 19:00 tại Nhà thờ Bắc Hòa.
+      </p>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <a href="/gia-nhap" class="btn btn-gold btn-lg"><i data-lucide="file-text"></i> Đăng ký gia nhập</a>
+      <?php if (empty($session_user['user_id'])): ?>
+        <a href="/login" class="btn btn-glass btn-lg">Đăng nhập</a>
+      <?php endif; ?>
     </div>
   </div>
+</section>
 
-</div><!-- /.hbody -->
-
-<!-- ═══════════ EVENT MODAL ═══════════ -->
-<div class="ev-modal-overlay" id="evModalOverlay" onclick="if(event.target===this)closeEvModal()">
-  <div class="ev-modal" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
-    <div class="ev-modal-head">
-      <h4 id="evModalTitle">Chi tiết lịch</h4>
-      <button class="ev-modal-close" onclick="closeEvModal()" aria-label="Đóng">
-        <i data-lucide="x"></i>
-      </button>
+<!-- Preview Modal -->
+<div id="homeModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeHomeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="hmTitle">Chi tiết</div>
+      <button type="button" class="modal-close" onclick="closeHomeModal()" aria-label="Đóng"><i data-lucide="x" style="width:16px;height:16px"></i></button>
     </div>
-    <div class="ev-modal-body" id="evModalBody"></div>
+    <div class="modal-body" id="hmBody"></div>
+    <div class="modal-footer" id="hmFooter">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeHomeModal()">Đóng</button>
+    </div>
   </div>
 </div>
 
 <script>
-function openEvModal(ev) {
-  const overlay = document.getElementById('evModalOverlay');
-  const title   = document.getElementById('evModalTitle');
-  const body    = document.getElementById('evModalBody');
-  title.textContent = ev.title;
-  let html = `<div class="ev-modal-meta">
-    <span class="badge ${ev.is_lit?'badge-navy':'badge-green'}">${ev.kind}</span>
-    <span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${ev.time}</span>
-    ${ev.location?`<span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${ev.location}</span>`:''}
+let audioCtx = null;
+function playTone(freq, delay = 0, duration = 1.0) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.11, now + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+function playVoice(freq, id) {
+  document.querySelectorAll('.voice-card').forEach(c => c.classList.remove('playing'));
+  const card = document.getElementById(id);
+  card?.classList.add('playing');
+  playTone(freq, 0, 1.15);
+  setTimeout(() => card?.classList.remove('playing'), 1150);
+}
+function playFullChord() {
+  const ids = ['vc-bass', 'vc-tenor', 'vc-alto', 'vc-soprano'];
+  ids.forEach(id => document.getElementById(id)?.classList.add('playing'));
+  [130.81, 261.63, 329.63, 523.25].forEach((f, i) => playTone(f, i * 0.14, 1.5));
+  setTimeout(() => ids.forEach(id => document.getElementById(id)?.classList.remove('playing')), 1500);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function openEventModal(ev) {
+  document.getElementById('hmTitle').textContent = ev.title;
+  let html = `<div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
+    <span class="badge ${ev.is_liturgy ? 'badge-navy' : 'badge-green'}">${esc(ev.kind)}</span>
+    <span class="badge badge-gray">${esc(ev.time)}</span>
   </div>`;
-  if (ev.notes) html += `<p style="font-size:.85rem;color:#475569;line-height:1.6;margin-bottom:1rem;white-space:pre-wrap">${ev.notes}</p>`;
-  if (ev.is_lit && ev.songs) {
-    const filled = Object.entries(ev.songs).filter(([,v]) => v);
-    if (filled.length) {
-      html += `<div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8;margin-bottom:.625rem;display:flex;align-items:center;gap:.35rem"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Phiếu bài hát</div>
-      <dl class="ev-song-grid">`;
-      Object.entries(ev.songs).forEach(([k,v]) => {
-        html += `<dt>${k}</dt><dd class="${v?'':'empty'}">${v||'—'}</dd>`;
-      });
-      html += '</dl>';
+  if (ev.location) html += `<p class="text-sm text-muted mb-3"><strong style="color:var(--navy-900)">Địa điểm:</strong> ${esc(ev.location)}</p>`;
+  if (ev.notes) html += `<div style="padding:.85rem 1rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:10px;font-size:.875rem;margin-bottom:1rem;white-space:pre-wrap">${esc(ev.notes)}</div>`;
+  if (ev.is_liturgy) {
+    html += `<div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-700);margin-bottom:.6rem">Phiếu bài hát phụng vụ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">`;
+    for (const [k, v] of Object.entries(ev.songs)) {
+      html += `<div style="padding:.55rem .75rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:8px">
+        <div style="font-size:.68rem;font-weight:700;color:var(--text-soft);text-transform:uppercase">${esc(k)}</div>
+        <div style="font-size:.84rem;font-weight:600;color:${v ? 'var(--navy-900)' : 'var(--text-soft)'}">${esc(v || 'Chưa cập nhật')}</div>
+      </div>`;
     }
+    html += `</div>`;
   }
-  body.innerHTML = html;
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
-  lucide.createIcons();
+  document.getElementById('hmBody').innerHTML = html;
+  document.getElementById('hmFooter').innerHTML = `<button type="button" class="btn btn-outline btn-sm" onclick="closeHomeModal()">Đóng</button><a href="/lich" class="btn btn-primary btn-sm">Xem lịch ca đoàn</a>`;
+  document.getElementById('homeModal').style.display = 'flex';
 }
-function closeEvModal() {
-  document.getElementById('evModalOverlay').classList.remove('open');
-  document.body.style.overflow = '';
+function openAnnModal(ann) {
+  document.getElementById('hmTitle').textContent = ann.title;
+  document.getElementById('hmBody').innerHTML = `
+    <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:1rem">
+      ${ann.pinned ? '<span class="badge badge-gold">Ghim</span>' : ''}
+      <span class="text-xs text-muted">${esc(ann.date)}</span>
+    </div>
+    <div style="font-size:.925rem;color:var(--text-dark);line-height:1.75;white-space:pre-wrap">${esc(ann.body)}</div>`;
+  document.getElementById('hmFooter').innerHTML = `<button type="button" class="btn btn-outline btn-sm" onclick="closeHomeModal()">Đóng</button><a href="/hop-thu" class="btn btn-primary btn-sm">Mở hộp thư</a>`;
+  document.getElementById('homeModal').style.display = 'flex';
 }
-document.addEventListener('keydown', e => { if(e.key==='Escape') closeEvModal(); });
+function closeHomeModal() { document.getElementById('homeModal').style.display = 'none'; }
 </script>

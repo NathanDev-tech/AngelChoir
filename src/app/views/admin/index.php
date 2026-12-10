@@ -6,25 +6,25 @@
   <title><?= htmlspecialchars($page_title ?? 'Admin') ?> — Ban Điều Hành Ca Đoàn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261207"/>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261209"/>
   <style>
     /* ══════════════════════════════════════════════════════
-       ADMIN SHELL
+       ADMIN SHELL — MODERN SACRED CHOIR
        ══════════════════════════════════════════════════════ */
     :root {
-      --sidebar-w: 264px;
+      --sidebar-w: 260px;
       --sidebar-collapsed: 74px;
       --topbar-h: 64px;
     }
-    body { background: var(--ivory-50); }
+    body { background: var(--ivory-100); }
     .admin-shell { display: flex; min-height: 100vh; }
 
     /* ── SIDEBAR ──────────────────────────────────────────── */
     .admin-sidebar {
       width: var(--sidebar-w);
-      background: linear-gradient(180deg, #081126 0%, #0D1B3E 100%);
+      background: var(--navy-900);
       display: flex;
       flex-direction: column;
       position: fixed;
@@ -33,7 +33,7 @@
       z-index: 300;
       transition: width var(--dur) var(--ease), transform var(--dur) var(--ease);
       overflow: hidden;
-      border-right: 1px solid rgba(244, 190, 94, .14);
+      border-right: 1px solid rgba(198, 166, 106, .24);
     }
     .admin-sidebar.collapsed { width: var(--sidebar-collapsed); }
     .admin-sidebar.collapsed .sl-text,
@@ -77,10 +77,10 @@
     }
     .brand-text strong {
       display: block;
-      font-size: .92rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #fff;
-      font-family: 'Playfair Display', serif;
+      font-family: 'Cormorant Garamond', Georgia, serif;
       line-height: 1.15;
       white-space: nowrap;
     }
@@ -339,12 +339,12 @@
       flex-wrap: wrap;
     }
     .page-header-left h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.65rem;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.95rem;
       font-weight: 700;
-      color: var(--slate-900);
+      color: var(--navy-900);
       margin-bottom: .25rem;
-      line-height: 1.2;
+      line-height: 1.15;
     }
     .page-header-left p { font-size: .84rem; color: var(--slate-500); }
     .page-header-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }

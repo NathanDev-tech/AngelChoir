@@ -6,14 +6,14 @@
   <title>Đăng nhập Quản trị — Ca Đoàn Thiên Thần</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261207"/>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261209"/>
   <style>
     body {
       min-height: 100vh;
       display: flex;
-      background: #060D1F;
+      background: var(--navy-900);
       position: relative;
     }
     .login-bg-art {
@@ -60,7 +60,7 @@
       margin-bottom: 1.5rem;
     }
     .login-brand h1 {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 2.1rem;
       font-weight: 800;
       color: #fff;
@@ -107,7 +107,7 @@
     }
     .login-box-header .back-link:hover { color: var(--navy-800); }
     .login-box-header .back-link svg { width: 14px; height: 14px; }
-    .login-box-header h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--slate-900); margin-bottom: .3rem; }
+    .login-box-header h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 700; color: var(--slate-900); margin-bottom: .3rem; }
     .login-box-header p { font-size: .84rem; color: var(--slate-500); }
 
     .pwd-toggle {
@@ -124,7 +124,7 @@
   </style>
 </head>
 <body>
-<img src="/assets/images/hero-sanctuary.svg" alt="" class="login-bg-art" aria-hidden="true"/>
+<img src="/assets/images/hero-sanctuary.svg?v=20261209" alt="" class="login-bg-art" aria-hidden="true"/>
 <div class="login-split">
   <div class="login-brand">
     <img src="/assets/logo.png" alt="Ca Đoàn Thiên Thần"

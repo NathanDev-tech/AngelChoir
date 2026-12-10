@@ -46,7 +46,7 @@
           <span style="font-size:.75rem;color:var(--slate-400);flex-shrink:0"><?= date('d/m/Y · H:i', strtotime($item['published_at'])) ?></span>
         </div>
 
-        <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--slate-900);margin-bottom:.45rem">
+        <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.1rem;font-weight:700;color:var(--slate-900);margin-bottom:.45rem">
           <?= htmlspecialchars($item['title']) ?>
         </h3>
         <div style="font-size:.875rem;color:var(--slate-600);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">

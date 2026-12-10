@@ -13,7 +13,7 @@
           <?= mb_strtoupper(mb_substr($session_user['name'] ?: 'A', 0, 1)) ?>
         </div>
         <div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--slate-900)"><?= htmlspecialchars($session_user['name'] ?? '') ?></div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;font-weight:700;color:var(--slate-900)"><?= htmlspecialchars($session_user['name'] ?? '') ?></div>
           <div style="font-size:.85rem;color:var(--slate-500);margin-top:.2rem"><?= htmlspecialchars($session_user['email'] ?? '') ?></div>
           <span class="badge badge-gold" style="margin-top:.55rem"><i data-lucide="shield-check"></i> Ban Điều Hành</span>
         </div>

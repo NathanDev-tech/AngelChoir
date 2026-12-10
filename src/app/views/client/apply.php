@@ -4,25 +4,25 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  background: #081126;
+  background: var(--navy-900);
   padding: 2.25rem;
   margin-bottom: 1.75rem;
   display: grid;
   grid-template-columns: 1.3fr .9fr;
   gap: 1.75rem;
   align-items: center;
-  border: 1px solid rgba(244, 190, 94, .24);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(198, 166, 106, .35);
+  box-shadow: var(--shadow-md);
 }
 .apply-hero-card .hero-text { color: #fff; }
 .apply-hero-card .eyebrow {
   display: inline-flex; align-items: center; gap: .4rem;
-  font-size: .7rem; font-weight: 700; color: var(--gold-400);
+  font-size: .72rem; font-weight: 700; color: var(--gold-400);
   text-transform: uppercase; letter-spacing: .08em; margin-bottom: .75rem;
 }
 .apply-hero-card h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: .65rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.15rem; font-weight: 700; color: #fff; line-height: 1.15; margin-bottom: .65rem;
 }
 .apply-hero-card p { font-size: .9rem; color: rgba(255, 255, 255, .74); line-height: 1.7; }
 .apply-hero-card img {
@@ -72,7 +72,7 @@
   width: 34px; height: 34px;
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -107,7 +107,7 @@
       <p>Hãy để lại thông tin để Ban Điều Hành liên hệ, sắp xếp buổi gặp gỡ làm quen và phân bè phù hợp với chất giọng của bạn.</p>
     </div>
     <div>
-      <img src="/assets/images/choir-voices.svg" alt="Thánh ca Ca Đoàn Thiên Thần"/>
+      <img src="/assets/images/choir-voices.svg?v=20261209" alt="Thánh ca Ca Đoàn Thiên Thần"/>
     </div>
   </div>
 

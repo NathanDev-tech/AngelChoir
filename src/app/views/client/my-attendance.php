@@ -9,10 +9,10 @@
   flex-wrap: wrap;
 }
 .att-header h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.85rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.05rem;
   font-weight: 700;
-  color: var(--slate-900);
+  color: var(--navy-900);
   display: flex;
   align-items: center;
   gap: .8rem;
