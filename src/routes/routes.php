@@ -85,6 +85,7 @@ if ($m = matchRoute('/admin/members/(' . UUID . ')$', $uri)) {
 }
 
 // Events
+if ($uri === '/admin/events/week') { controller('AdminController')->week(); exit; }
 if ($uri === '/admin/events')     { controller('AdminController')->events();    exit; }
 if ($uri === '/admin/events/add') { controller('AdminController')->eventAdd();  exit; }
 if ($m = matchRoute('/admin/events/(' . UUID . ')$', $uri)) {
@@ -149,20 +150,6 @@ if ($m = matchRoute('/hop-thu/(' . UUID . ')/doc$', $uri)) {
     controller('ClientController')->markRead(strtolower($m[1])); exit;
 }
 if ($uri === '/hop-thu/doc-tat') { controller('ClientController')->markAllRead(); exit; }
-
-// Admin account info (AJAX)
-if ($m = matchRoute('/admin/members/(' . UUID . ')/account-info$', $uri)) {
-    $id = strtolower($m[1]);
-    require_once ROOT_PATH . '/app/models/MemberModel.php';
-    try {
-        $model = new MemberModel();
-        $uid   = $model->getLinkedAccount($id);
-        echo json_encode(['success' => true, 'data' => ['user_id' => $uid]]);
-    } catch (\Throwable) {
-        echo json_encode(['success' => false, 'data' => ['user_id' => null]]);
-    }
-    exit;
-}
 
 // ════════════════════════════════════════════════════════════════
 // JSON API  /api/*  (JWT-based)

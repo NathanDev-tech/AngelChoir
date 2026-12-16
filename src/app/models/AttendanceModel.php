@@ -88,8 +88,15 @@ class AttendanceModel extends BaseModel
      *
      * @return array member_id → {present, excused, absent, total}
      */
-    public function stats(): array
+    public function stats(string $month = ''): array
     {
+        $params = [];
+        $range = '';
+        if ($month !== '') {
+            $start = new DateTimeImmutable($month . '-01', new DateTimeZone('Asia/Ho_Chi_Minh'));
+            $range = 'WHERE ce.starts_at >= :start AND ce.starts_at < :end';
+            $params = [':start' => $start->format('c'), ':end' => $start->modify('+1 month')->format('c')];
+        }
         $stmt = $this->conn->prepare('
             SELECT
                 ca.member_id,
@@ -99,9 +106,10 @@ class AttendanceModel extends BaseModel
                 COUNT(*) AS total
             FROM   public.choir_attendance ca
             JOIN   public.choir_events ce ON ce.id = ca.event_id AND ce.archived_at IS NULL
+            ' . $range . '
             GROUP  BY ca.member_id
         ');
-        $stmt->execute();
+        $stmt->execute($params);
         $rows = $stmt->fetchAll();
 
         $result = [];
@@ -162,11 +170,11 @@ class AttendanceModel extends BaseModel
 
             // 2. Kiểm tra idempotency
             $batchStmt = $this->conn->prepare(
-                'SELECT event_id, author_id, payload, base_version, result_version
+                'SELECT event_id, author_id, payload = CAST(:payload AS jsonb) AS same_payload, base_version, result_version
                  FROM choir_private.attendance_batches
                  WHERE request_id = :rid'
             );
-            $batchStmt->execute([':rid' => $requestId]);
+            $batchStmt->execute([':rid' => $requestId, ':payload' => $payloadJson]);
             $existing = $batchStmt->fetch();
 
             if ($existing) {
@@ -174,7 +182,7 @@ class AttendanceModel extends BaseModel
                 if (
                     $existing['event_id']    === $eventId &&
                     $existing['author_id']   === $authorId &&
-                    $existing['payload']     === $payloadJson &&
+                    $existing['same_payload'] &&
                     (int) $existing['base_version'] === $version
                 ) {
                     $this->conn->rollBack();

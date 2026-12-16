@@ -53,6 +53,14 @@ $isAllEvents = ($active_menu ?? '') === 'events' && $currentKind === '';
       <span class="sl-icon"><i data-lucide="church"></i></span>
       <span class="sl-text">Lịch phụng vụ</span>
     </a>
+    <a href="/admin/events/week" class="sidebar-link <?= ($active_menu??'')==='week'?'active':'' ?>">
+      <span class="sl-icon"><i data-lucide="calendar-plus"></i></span>
+      <span class="sl-text">Lập lịch tuần</span>
+    </a>
+    <a href="/admin/events?period=today&mode=attendance" class="sidebar-link <?= ($active_menu??'')==='rollcall'?'active':'' ?>">
+      <span class="sl-icon"><i data-lucide="list-checks"></i></span>
+      <span class="sl-text">Điểm danh</span>
+    </a>
     <a href="/admin/attendance/stats" class="sidebar-link <?= ($active_menu??'')==='attendance'?'active':'' ?>">
       <span class="sl-icon"><i data-lucide="check-circle-2"></i></span>
       <span class="sl-text">Thống kê chuyên cần</span>

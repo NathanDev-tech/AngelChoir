@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/BaseModel.php';
+require_once __DIR__ . '/WeeklySchedule.php';
 
 /**
  * EventModel — CRUD lịch tập + lịch phụng vụ trên bảng public.choir_events.
@@ -42,7 +43,8 @@ class EventModel extends BaseModel
         string $month = '',
         bool   $archived = false,
         int    $page = 1,
-        int    $limit = 100
+        int    $limit = 100,
+        bool   $includeWeekly = false
     ): array {
         $where  = [];
         $params = [];
@@ -68,6 +70,11 @@ class EventModel extends BaseModel
             $where[]        = 'starts_at < :month_end';
             $params[':month_start'] = $start;
             $params[':month_end']   = $end;
+        } elseif ($period === 'today') {
+            $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh'));
+            $where[] = 'starts_at >= :today AND starts_at < :tomorrow';
+            $params[':today'] = $today->format('c');
+            $params[':tomorrow'] = $today->modify('+1 day')->format('c');
         } elseif (!$archived) {
             $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
             if ($period === 'upcoming') {
@@ -80,11 +87,36 @@ class EventModel extends BaseModel
         }
 
         $whereClause = implode(' AND ', $where);
-        $order = ($period === 'upcoming') ? 'ASC' : 'DESC';
+        $order = in_array($period, ['upcoming', 'today'], true) ? 'ASC' : 'DESC';
         $sql = "SELECT " . self::SELECT_COLS . "
                 FROM   public.choir_events
-                WHERE  {$whereClause}
-                ORDER  BY starts_at {$order}, id";
+                WHERE  {$whereClause}";
+
+        if ($includeWeekly && !$archived && ($month || $period !== 'past')) {
+            $slots = WeeklySchedule::upcoming($month, $kind);
+            if ($slots) {
+                // Keep projected dates out of the attendance tables. A dated event (even
+                // an archived one) overrides the template for that day and kind.
+                $params[':slots'] = json_encode($slots, JSON_THROW_ON_ERROR);
+                $sql = "SELECT e.id::text, e.kind, e.title, e.starts_at, e.location, e.notes,
+                               e.entrance, e.psalm, e.alleluia, e.offertory, e.communion, e.recessional,
+                               false AS recurring
+                        FROM ({$sql}) e
+                        UNION ALL
+                        SELECT s.id, s.kind, s.title, s.starts_at, s.location, '',
+                               '', '', '', '', '', '', true AS recurring
+                        FROM jsonb_to_recordset(CAST(:slots AS jsonb)) AS s(
+                            id text, kind text, title text, starts_at timestamptz, location text
+                        )
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM public.choir_events stored
+                            WHERE stored.kind = s.kind
+                              AND (stored.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                                = (s.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                        )";
+            }
+        }
+        $sql .= " ORDER BY starts_at {$order}, id";
 
         return $this->paginate($sql, $params, $page, $limit);
     }
@@ -123,6 +155,46 @@ class EventModel extends BaseModel
     // ──────────────────────────────────────────────
     // Ghi
     // ──────────────────────────────────────────────
+
+    /** Match the public calendar. A dated entry overrides its default slot, even when moved or archived. */
+    public function weekByDay(DateTimeImmutable $monday): array
+    {
+        $stmt = $this->conn->prepare(
+            'SELECT id, kind, starts_at, title, archived_at FROM public.choir_events
+             WHERE starts_at >= :start AND starts_at < :end
+             ORDER BY archived_at NULLS FIRST, starts_at, id'
+        );
+        $stmt->execute([':start' => $monday->format('c'), ':end' => $monday->modify('+7 days')->format('c')]);
+        $existing = [];
+        foreach ($stmt as $row) {
+            $time = (new DateTimeImmutable($row['starts_at']))->setTimezone($monday->getTimezone());
+            $existing[$row['kind'] . $time->format('Y-m-d')] ??= $row;
+        }
+        return $existing;
+    }
+
+    public function publishWeek(DateTimeImmutable $monday, array $slots): int
+    {
+        $this->conn->beginTransaction();
+        try {
+            // Serialize two admins publishing the same week, then recheck existing slots.
+            $lock = $this->conn->prepare('SELECT pg_advisory_xact_lock(41217, CAST(:week AS integer))');
+            $lock->execute([':week' => $monday->format('Ymd')]);
+            $existing = $this->weekByDay($monday);
+            $added = 0;
+            foreach ($slots as $slot) {
+                $key = $slot['kind'] . (new DateTimeImmutable($slot['starts_at']))->format('Y-m-d');
+                if (isset($existing[$key])) continue;
+                $this->create($slot);
+                $added++;
+            }
+            $this->conn->commit();
+            return $added;
+        } catch (Throwable $e) {
+            $this->conn->rollBack();
+            throw $e;
+        }
+    }
 
     public function create(array $data): string
     {

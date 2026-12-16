@@ -72,9 +72,8 @@ class AdminController extends BaseController
         $attendanceRate       = null;
 
         try {
-            $memberResult  = $this->memberModel->list(archived: false, page: 1, limit: 500);
-            $activeMembers = $memberResult['data'];
-            $memberTotal   = $memberResult['total'];
+            $activeMembers = $this->memberModel->listActive();
+            $memberTotal = count($activeMembers);
             foreach ($activeMembers as $m) {
                 $vp = $m['voice_part'] ?? 'Chưa xếp';
                 $voiceCounts[$vp] = ($voiceCounts[$vp] ?? 0) + 1;
@@ -86,7 +85,8 @@ class AdminController extends BaseController
             $pendingTotal = $pendingResult['total'];
             $pendingApps  = $pendingResult['data'];
 
-            $upcomingEvents      = $this->eventModel->upcoming(5);
+            $upcoming = $this->eventModel->list(limit: 5);
+            $upcomingEvents = $upcoming['data'];
             $recentAnnouncements = $this->announcementModel->list(isAdmin: true, archived: false, page: 1, limit: 4)['data'];
 
             $attStats     = $this->attendanceModel->stats();
@@ -105,7 +105,7 @@ class AdminController extends BaseController
         $this->data['stats'] = [
             'total_members'   => $memberTotal,
             'pending_apps'    => $pendingTotal,
-            'upcoming_events' => count($upcomingEvents),
+            'upcoming_events' => $upcoming['total'] ?? 0,
             'attendance_rate' => $attendanceRate,
         ];
         $this->data['connection_info'] = [
@@ -149,23 +149,10 @@ class AdminController extends BaseController
             $this->memberModel->create($sm);
         }
 
-        $nextSat = new \DateTimeImmutable('next saturday 19:00', new \DateTimeZone('Asia/Ho_Chi_Minh'));
-        $nextSun = new \DateTimeImmutable('next sunday 09:00', new \DateTimeZone('Asia/Ho_Chi_Minh'));
-
-        $this->eventModel->create([
-            'kind'      => 'rehearsal',
-            'title'     => 'Tập hát định kỳ tối Thứ Bảy',
-            'starts_at' => $nextSat->format('c'),
-            'location'  => 'Phòng tập Ca Đoàn — Giáo xứ Bắc Hòa',
-            'notes'     => 'Ôn lại 4 bè bài Dâng Lễ và Hiệp Lễ cho Chúa Nhật.',
-        ]);
-
-        $this->eventModel->create([
-            'kind'        => 'liturgy',
-            'title'       => 'Thánh lễ Chúa Nhật (09:00)',
-            'starts_at'   => $nextSun->format('c'),
-            'location'    => 'Nhà thờ Giáo xứ Bắc Hòa',
-            'notes'       => 'Ca viên có mặt trước lễ 20 phút, đồng phục trắng - navy.',
+        $nextWeek = WeeklySchedule::monday('')->modify('+7 days');
+        $slots = WeeklySchedule::slots($nextWeek);
+        $this->eventModel->create($slots['rehearsal-' . $nextWeek->modify('+3 days')->format('Y-m-d')]);
+        $this->eventModel->create($slots['liturgy-' . $nextWeek->format('Y-m-d')] + [
             'entrance'    => 'Ca Nhập Lễ — Tiến Bước Vào Đền Thánh',
             'psalm'       => 'Đáp Ca — Chúa Là Mục Tử',
             'alleluia'    => 'Alleluia — Lời Chúa Hằng Sống',
@@ -183,7 +170,8 @@ class AdminController extends BaseController
             $annId,
             $_SESSION['UserID'],
             'Thông báo lịch tập hát tuần này',
-            "Kính gửi quý ca viên Ca Đoàn Thiên Thần,\n\nTối Thứ Bảy lúc 19:00 chúng ta sẽ tập đầy đủ 4 bè để chuẩn bị cho Thánh lễ Chúa Nhật lúc 09:00. Xin các bạn sắp xếp tham dự đúng giờ.",
+            "Kính gửi quý ca viên Ca Đoàn Thiên Thần,\n\nCa đoàn tập hát vào " . WeeklySchedule::summary('rehearsal')
+                . '. Hát lễ từ ' . WeeklySchedule::summary('liturgy') . '.',
             true
         );
 
@@ -262,6 +250,7 @@ class AdminController extends BaseController
             }
         }
 
+        $this->data['linked_account'] = $this->memberModel->getLinkedAccount($id);
         $this->data['member'] = $member;
         $this->data['error']  = $error;
         $this->data['saved']  = $saved;
@@ -275,7 +264,7 @@ class AdminController extends BaseController
         $data   = $this->getRequestData();
         $ids    = $data['ids']    ?? [];
         $action = $data['action'] ?? '';
-        $status = $data['status'] ?? '';
+        $status = $action === 'voice' ? ($data['voice_part'] ?? '') : ($data['status'] ?? '');
 
         try {
             $count = $this->memberModel->manage($ids, $action, $status);
@@ -308,11 +297,14 @@ class AdminController extends BaseController
         $this->checkAdminAuth();
         $kind     = $kind ?: ($_GET['kind'] ?? '');
         $archived = ($_GET['archived'] ?? '0') === '1';
-        $period   = $_GET['period'] ?? 'upcoming';
+        $period = $_GET['period'] ?? 'upcoming';
+        $month = $this->query('month');
+        if (!is_string($month) || !preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D', $month)) $month = '';
+        $this->data['month'] = $month;
         [$page]   = $this->pagination();
 
         $result = $this->eventModel->list(
-            kind: $kind, period: $period, month: $_GET['month'] ?? '',
+            kind: $kind, period: $month ? 'upcoming' : $period, month: $month,
             archived: $archived, page: $page, limit: 50
         );
 
@@ -323,7 +315,37 @@ class AdminController extends BaseController
         $this->data['period']   = $period;
 
         $title = $kind === 'liturgy' ? 'Lịch phụng vụ' : ($kind === 'rehearsal' ? 'Lịch tập hát' : 'Tất cả lịch');
-        $this->renderView('admin', 'events', $title, 'events');
+        $rollcall = $this->query('mode') === 'attendance';
+        $this->data['rollcall'] = $rollcall;
+        $this->renderView('admin', 'events', $rollcall ? 'Chọn buổi điểm danh' : $title, $rollcall ? 'rollcall' : 'events');
+    }
+
+    public function week(): void
+    {
+        $this->checkAdminAuth();
+        $monday = WeeklySchedule::monday(is_string($this->query('date')) ? $this->query('date') : '');
+        $slots = WeeklySchedule::slots($monday);
+        $_SESSION['week_token'] ??= bin2hex(random_bytes(32));
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $token = $_POST['token'] ?? '';
+            $selected = $_POST['slots'] ?? [];
+            if (!is_string($token) || !hash_equals($_SESSION['week_token'], $token)) {
+                $this->data['error'] = 'Phiên làm việc đã thay đổi. Vui lòng chọn lại lịch.';
+            } elseif (!is_array($selected) || !$selected || array_filter($selected, fn($key) => !is_string($key) || !isset($slots[$key]))) {
+                $this->data['error'] = 'Chọn ít nhất một buổi trong tuần này.';
+            } else {
+                $requested = array_intersect_key($slots, array_flip($selected));
+                $added = $this->eventModel->publishWeek($monday, $requested);
+                $_SESSION['week_result'] = $added;
+                $this->redirect('/admin/events/week?date=' . $monday->format('Y-m-d'));
+            }
+        }
+        $this->data['week_result'] = $_SESSION['week_result'] ?? null;
+        unset($_SESSION['week_result']);
+        $this->data['monday'] = $monday;
+        $this->data['slots'] = $slots;
+        $this->data['existing'] = $this->eventModel->weekByDay($monday);
+        $this->renderView('admin', 'week', 'Lập lịch tuần', 'week');
     }
 
     private function eventFormData(): array
@@ -394,7 +416,7 @@ class AdminController extends BaseController
     {
         $this->checkAdminAuth();
         $event = $this->eventModel->findById($eventId);
-        if (!$event) $this->redirect('/admin/events');
+        if (!$event || $event['archived_at']) $this->redirect('/admin/events');
 
         $attendanceData = $this->attendanceModel->forEvent($eventId);
         $members        = $this->memberModel->listActive();
@@ -410,7 +432,7 @@ class AdminController extends BaseController
         $this->data['rows_map']  = $rowsMap;
         $this->data['version']   = $attendanceData['version'];
 
-        $this->renderView('admin', 'attendance', 'Điểm danh — ' . $event['title'], 'events');
+        $this->renderView('admin', 'attendance', 'Điểm danh — ' . $event['title'], 'rollcall');
     }
 
     public function attendanceSave(string $eventId): void
@@ -439,7 +461,10 @@ class AdminController extends BaseController
     public function attendanceStats(): void
     {
         $this->checkAdminAuth();
-        $stats   = $this->attendanceModel->stats();
+        $month = $this->query('month');
+        if (!is_string($month) || !preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D', $month)) $month = '';
+        $this->data['month'] = $month;
+        $stats = $this->attendanceModel->stats($month);
         $members = $this->memberModel->listActive();
 
         $this->data['stats']   = $stats;

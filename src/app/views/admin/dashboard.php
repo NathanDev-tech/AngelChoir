@@ -140,7 +140,7 @@
       <i data-lucide="<?= $connInfo['db_connected'] ? 'database' : 'alert-triangle' ?>"></i>
       <?= $connInfo['db_connected'] ? htmlspecialchars($connInfo['db_mode']) : 'DB chưa kết nối' ?>
     </span>
-    <a href="/admin/events/add"        class="btn btn-outline btn-sm"><i data-lucide="calendar-plus"></i> Thêm lịch</a>
+    <a href="/admin/events/week" class="btn btn-outline btn-sm"><i data-lucide="calendar-plus"></i> Lập lịch tuần</a>
     <a href="/admin/announcements/add" class="btn btn-gold btn-sm"><i data-lucide="bell-plus"></i> Soạn thông báo</a>
   </div>
 </div>
@@ -275,7 +275,7 @@ $vpMeta = [
                 <p><i data-lucide="clock"></i> <?= $dt->format('H:i · d/m') ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
               <span class="badge <?= $ev['kind']==='liturgy'?'badge-navy':'badge-green' ?>"><?= $ev['kind']==='liturgy'?'Phụng vụ':'Tập hát' ?></span>
-              <a href="/admin/attendance/<?= $ev['id'] ?>" class="btn btn-outline btn-xs" data-tip="Điểm danh"><i data-lucide="check-circle-2"></i></a>
+              <a href="/admin/attendance/<?= $ev['id'] ?>" class="btn btn-outline btn-xs" aria-label="Điểm danh"><i data-lucide="check-circle-2"></i> Điểm danh</a>
             </div>
           <?php endforeach; ?>
         <?php endif; ?>

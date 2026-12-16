@@ -12,7 +12,7 @@ require_once __DIR__ . '/../models/MemberModel.php';
  *   GET    /api/members/active       → active()  [auth]  — dùng cho điểm danh
  *   GET    /api/members/{id}         → show()    [auth]
  *   PUT    /api/members/{id}         → update()  [admin]
- *   POST   /api/members/manage       → manage()  [admin] — archive/restore/status hàng loạt
+ *   POST   /api/members/manage       → manage()  [admin] — archive/restore/status/voice hàng loạt
  *   GET    /api/members/{id}/account → account() [admin] — lấy UUID tài khoản liên kết
  *   POST   /api/members/{id}/account → linkAccount() [admin]
  */
@@ -119,7 +119,7 @@ class MembersController extends BaseController
         $body   = $this->getBody();
         $ids    = $body['ids']    ?? [];
         $action = $body['action'] ?? '';
-        $status = $body['status'] ?? '';
+        $status = $action === 'voice' ? ($body['voice_part'] ?? '') : ($body['status'] ?? '');
 
         if (!is_array($ids) || empty($ids)) {
             $this->fail('Danh sách id không hợp lệ.', 400);
@@ -141,6 +141,7 @@ class MembersController extends BaseController
         $messages = [
             'archive' => "Đã xóa {$count} hồ sơ.",
             'restore' => "Đã khôi phục {$count} hồ sơ.",
+            'voice'   => "Đã phân bè cho {$count} hồ sơ.",
             'status'  => "Đã đổi trạng thái cho {$count} hồ sơ.",
         ];
 

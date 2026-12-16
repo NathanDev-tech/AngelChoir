@@ -1,5 +1,5 @@
 <?php
-$vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+$vnDays = WeeklySchedule::DAYS;
 ?>
 <style>
 .hero {
@@ -259,7 +259,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
   <div class="hero-inner">
     <p class="hero-eyebrow">Giáo xứ Bắc Hòa</p>
     <h1 class="hero-title" id="choir-title">Ca Đoàn <span>Thiên Thần</span></h1>
-    <p class="hero-subtitle">Mỗi Chúa Nhật, chúng tôi cùng cộng đoàn dâng lời ca tiếng hát trong Thánh lễ tại nhà thờ Bắc Hòa.</p>
+    <p class="hero-subtitle">Cùng cộng đoàn dâng lời ca tiếng hát trong các Thánh lễ chiều tại nhà thờ Bắc Hòa.</p>
     <div class="hero-actions">
       <a href="/lich" class="btn btn-primary btn-lg"><i data-lucide="calendar-days"></i> Lịch sinh hoạt</a>
       <button type="button" class="listen" data-voice="all" aria-pressed="false">
@@ -283,11 +283,11 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
     </a>
     <a class="stat-cell" href="/lich?kind=rehearsal">
       <i data-lucide="calendar-clock"></i>
-      <div><strong>Thứ Bảy · 19:00</strong><span>Tập hát hằng tuần</span></div>
+      <div><strong>Tập hát · <?= WeeklySchedule::TIMES['rehearsal']['time'] ?></strong><span><?= WeeklySchedule::label('rehearsal') ?></span></div>
     </a>
     <a class="stat-cell" href="/lich?kind=liturgy">
       <i data-lucide="church"></i>
-      <div><strong>05:00 &amp; 09:00</strong><span>Thánh lễ Chúa Nhật</span></div>
+      <div><strong>Hát lễ · <?= WeeklySchedule::TIMES['liturgy']['time'] ?></strong><span><?= WeeklySchedule::label('liturgy') ?></span></div>
     </a>
   </nav>
 </div>
@@ -311,7 +311,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
           <div class="empty-state" style="margin:.85rem 0;padding:2.25rem 1rem">
             <div class="empty-icon"><i data-lucide="calendar"></i></div>
             <h4><?= empty($db_connected) ? 'Lịch định kỳ' : 'Chưa có lịch mới' ?></h4>
-            <p>Lịch cố định hàng tuần: Tập hát Thứ Bảy 19:00 · Thánh lễ Chúa Nhật 05:00 &amp; 09:00.</p>
+            <p>Hát lễ từ <?= WeeklySchedule::summary('liturgy') ?>. Tập hát vào <?= WeeklySchedule::summary('rehearsal') ?>.</p>
           </div>
         <?php else: ?>
           <?php foreach ($upcoming_events as $ev):
@@ -320,7 +320,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
             $isLiturgy = $ev['kind'] === 'liturgy';
             $evPayload = htmlspecialchars(json_encode([
               'title'      => $ev['title'],
-              'kind'       => $isLiturgy ? 'Phụng vụ' : 'Tập hát',
+              'kind'       => ($isLiturgy ? 'Phụng vụ' : 'Tập hát') . (!empty($ev['recurring']) ? ' · Định kỳ' : ''),
               'time'       => $vnDay . ', ' . $dt->format('d/m/Y · H:i'),
               'location'   => $ev['location'] ?? '',
               'notes'      => $ev['notes'] ?? '',
@@ -339,6 +339,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
               </div>
               <div class="ev-info">
                 <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>"><?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?></span>
+                <?php if (!empty($ev['recurring'])): ?><span class="badge badge-gold">Định kỳ</span><?php endif; ?>
                 <h4><?= htmlspecialchars($ev['title']) ?></h4>
                 <p><?= $vnDay ?> · <?= $dt->format('H:i') ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
@@ -420,7 +421,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
           <div class="pillar-ic"><i data-lucide="heart-handshake"></i></div>
           <div>
             <strong>Hiệp thông &amp; Kỷ luật</strong>
-            <p>Duy trì tập hát đều đặn tối Thứ Bảy lúc 19:00, gắn kết tình huynh đệ và nâng đỡ nhau trong đời sống đức tin.</p>
+            <p>Duy trì tập hát đều đặn vào <?= WeeklySchedule::summary('rehearsal') ?>, gắn kết tình huynh đệ và nâng đỡ nhau trong đời sống đức tin.</p>
           </div>
         </div>
       </div>
@@ -526,7 +527,7 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
     <div>
       <h2>Đồng hành cùng Ca Đoàn Thiên Thần</h2>
       <p>
-        Nếu bạn yêu mến thánh nhạc và mong muốn góp tiếng hát phục vụ cộng đoàn Giáo xứ Bắc Hòa, hãy gửi đơn đăng ký trực tuyến hoặc đến tham dự buổi tập hát tối Thứ Bảy lúc 19:00 tại Nhà thờ Bắc Hòa.
+        Nếu bạn yêu mến thánh nhạc và mong muốn góp tiếng hát phục vụ cộng đoàn Giáo xứ Bắc Hòa, hãy gửi đơn đăng ký trực tuyến hoặc đến tham dự buổi tập hát vào <?= WeeklySchedule::summary('rehearsal') ?> tại Nhà thờ Bắc Hòa.
       </p>
     </div>
     <div style="display:flex;gap:.75rem;flex-wrap:wrap">

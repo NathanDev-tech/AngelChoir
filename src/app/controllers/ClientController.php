@@ -95,7 +95,7 @@ class ClientController extends BaseController
         $announcements     = [];
         $memberCount       = null;
         try {
-            $upcomingEvents    = $this->events()->upcoming(5);
+            $upcomingEvents    = $this->events()->list(limit: 5, includeWeekly: true)['data'];
             $memberResult      = $this->members()->list(archived: false, page: 1, limit: 1);
             $memberCount       = $memberResult['total'];
 
@@ -146,12 +146,12 @@ class ClientController extends BaseController
         try {
             $result = $this->events()->list(
                 kind: $kind, period: $month ? 'upcoming' : $period, month: $month,
-                page: $calendar ? 1 : $page, limit: $calendar ? 200 : 30
+                page: $calendar ? 1 : $page, limit: $calendar ? 200 : 30, includeWeekly: true
             );
             // A month may span multiple pages even at the model's maximum page size.
             if ($calendar) {
                 for ($next = 2; $next <= $result['pages']; $next++) {
-                    $batch = $this->events()->list(kind: $kind, month: $month, page: $next, limit: 200);
+                    $batch = $this->events()->list(kind: $kind, month: $month, page: $next, limit: 200, includeWeekly: true);
                     array_push($result['data'], ...$batch['data']);
                 }
             }

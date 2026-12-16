@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../models/WeeklySchedule.php';
+
 /**
  * BaseController — lớp nền cho tất cả controller.
  *

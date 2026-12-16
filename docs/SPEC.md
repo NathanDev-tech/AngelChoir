@@ -31,6 +31,15 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 - Tổng quan dùng số liệu đang có để dẫn đến quản lý ca viên, lịch, thống kê chuyên cần và đơn chờ duyệt. Cho phép tìm nhanh mục quản trị theo tên tiếng Việt.
 - Thanh bên có thể thu gọn trên máy tính, đóng bằng Escape trên di động. Giữ nguyên quyền truy cập của từng vai trò và các đường dẫn hiện có.
 
+### Ca viên, điểm danh và lịch tuần
+
+- Trên điện thoại, thanh điều hướng dưới cùng mở tổng quan, ca viên, lịch, điểm danh và thống kê. Các thao tác chính dùng được từ màn hình rộng 320 px.
+- Tìm hồ sơ bằng tên có dấu hoặc không dấu, số điện thoại, lớp và số thứ tự. Có thể phân bè cho nhiều ca viên và giữ nội dung đã nhập khi biểu mẫu báo lỗi.
+- Hát lễ lúc **17:30 từ Thứ Hai đến Thứ Sáu**. Tập hát lúc **19:30 vào Thứ Năm và Thứ Bảy**. Mọi ngày giờ tính theo múi giờ Việt Nam.
+- Trang chủ và danh sách sắp tới lấy thêm lịch định kỳ trong 7 ngày tới. Lịch tháng bổ sung các buổi định kỳ chưa diễn ra trong tháng đang xem. Một buổi đã nhập cùng loại và ngày được ưu tiên, kể cả khi giờ thay đổi. Xóa buổi đã đăng sẽ ẩn cả giờ định kỳ tương ứng.
+- Vào **Lịch → Lập lịch tuần**, chọn các buổi rồi đăng để mở điểm danh và cập nhật phiếu bài hát. Bỏ chọn chỉ có nghĩa là chưa đăng. Muốn hủy một buổi định kỳ, đăng rồi xóa buổi đó. Có thể tạo thêm buổi khác trong cùng ngày bằng biểu mẫu tạo lẻ.
+- Điểm danh theo bè, tên hoặc trạng thái. Chọn cả nhóm chỉ áp dụng cho kết quả đang hiển thị. Có thể hoàn tác trước khi lưu. Thống kê theo tháng chỉ tính bản ghi đã lưu cho các buổi chưa xóa.
+
 ## Nghiệm thu và phát hành
 
 | Tình huống | Kết quả cần đạt |
@@ -40,6 +49,8 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 | Tháng 12 sang tháng 1, sự kiện sát nửa đêm | Đúng năm, ngày và giờ Việt Nam. Lịch tháng hiển thị cả sự kiện thứ 31. |
 | Tải lịch có tiếng Việt và ký tự đặc biệt | Tệp .ics hợp lệ, không lệch giờ khi nhập. |
 | Tìm kiếm và bàn phím | Thử từ có dấu, không dấu, kết quả rỗng, đóng hộp thoại và menu bằng Escape. |
+| Hai quản trị viên cùng đăng lịch tuần | Mỗi khung giờ chỉ được thêm một lần. Thứ Năm có cả lễ và tập hát. |
+| Gửi lại yêu cầu lưu điểm danh | Không tăng phiên bản hai lần. Nếu thiết bị khác đã thay đổi dữ liệu, báo xung đột và giữ nguyên dữ liệu trên máy chủ. |
 | Kiểm tra bản phát hành | Kiểm tra cú pháp PHP, dựng giao diện với dữ liệu thử, chạy thử trên trình duyệt, xác minh trang chủ, lịch, ảnh và /api/health trên Render. |
 
 Bản nâng cấp dùng cấu trúc dữ liệu hiện tại. Phát hành qua nhánh `main`. Khi cần khôi phục, dùng `git revert` cho commit phát hành và kiểm tra lại Render.

@@ -123,7 +123,7 @@
     </div>
     <div class="step-item">
       <div class="step-num">3</div>
-      <div><strong>Xếp bè</strong><span>Sinh hoạt tập hát tối Thứ Bảy cùng ca đoàn.</span></div>
+      <div><strong>Xếp bè</strong><span>Tập hát vào <?= WeeklySchedule::summary('rehearsal') ?>.</span></div>
     </div>
   </div>
 

@@ -397,8 +397,8 @@
         </div>
         <p>Phụng sự Thiên Chúa qua âm nhạc và thánh ca phụng vụ, hiệp thông xây dựng cộng đoàn đức tin tại Giáo xứ Bắc Hòa.</p>
         <div class="footer-schedule">
-          <div class="schedule-row"><i data-lucide="music"></i> Tập hát định kỳ: Thứ Bảy · 19:00</div>
-          <div class="schedule-row"><i data-lucide="church"></i> Thánh lễ Chúa Nhật: 05:00 &amp; 09:00</div>
+          <div class="schedule-row"><i data-lucide="music"></i> Tập hát vào <?= WeeklySchedule::summary('rehearsal') ?></div>
+          <div class="schedule-row"><i data-lucide="church"></i> Hát lễ từ <?= WeeklySchedule::summary('liturgy') ?></div>
           <div class="schedule-row"><i data-lucide="map-pin"></i> Nhà thờ Bắc Hòa, Xuân Lộc, Đồng Nai</div>
         </div>
       </div>

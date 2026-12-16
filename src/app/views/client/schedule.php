@@ -1,5 +1,5 @@
 <?php
-$vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+$vnDays = WeeklySchedule::DAYS;
 $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
 $today = new DateTimeImmutable('today', $zone);
 $firstDay = $calendar ? new DateTimeImmutable($month . '-01', $zone) : null;
@@ -35,6 +35,12 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
 .page-hero-sub { font-size: .92rem; color: rgba(255, 255, 255, .75); margin-top: .45rem; }
 
 .schedule-wrap { max-width: 1180px; margin: 1.75rem auto 0; padding: 0 1.5rem 3rem; }
+
+.weekly-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.weekly-summary a { display: flex; gap: 1rem; align-items: center; padding: 1rem; background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-lg); color: var(--text-muted); font-size: .86rem; }
+.weekly-summary a:hover { border-color: var(--gold-500); }
+.weekly-summary strong { color: var(--navy-900); font-size: 1rem; }
+.weekly-summary svg { color: var(--gold-700); flex-shrink: 0; }
 
 /* Filter Bar */
 .filter-card {
@@ -179,6 +185,15 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
 
 <div class="schedule-wrap">
 
+  <section class="weekly-summary" aria-label="Lịch cố định hằng tuần">
+    <?php foreach (WeeklySchedule::TIMES as $type => $rule): ?>
+      <a href="/lich?kind=<?= $type ?>">
+        <i data-lucide="<?= $type === 'liturgy' ? 'church' : 'music' ?>"></i>
+        <div><strong><?= $rule['title'] ?> · <?= $rule['time'] ?></strong>
+        <div><?= WeeklySchedule::label($type) ?> hằng tuần</div></div>
+      </a>
+    <?php endforeach; ?>
+  </section>
   <!-- Filter & Mode Bar -->
   <form method="GET" class="filter-card">
     <div class="filter-row">
@@ -214,7 +229,7 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
           <a href="/lich" class="btn btn-outline btn-sm">Đặt lại</a>
         <?php endif; ?>
       </div>
-      <span class="text-xs text-muted">Tập hát cố định: Thứ Bảy 19:00 · Thánh lễ CN: 05:00 &amp; 09:00</span>
+
     </div>
   </form>
 
@@ -236,7 +251,7 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
       'time_short' => $dt->format('H:i'),
       'title'      => $ev['title'],
       'kind'       => $ev['kind'],
-      'kind_label' => $isLiturgy ? 'Phụng vụ' : 'Tập hát',
+      'kind_label' => ($isLiturgy ? 'Phụng vụ' : 'Tập hát') . (!empty($ev['recurring']) ? ' · Định kỳ' : ''),
       'time'       => $vnDay . ', ' . $dt->format('d/m/Y · H:i'),
       'location'   => $ev['location'] ?? '',
       'notes'      => $ev['notes'] ?? '',
@@ -278,13 +293,14 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
             <div class="ev-main">
               <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
                 <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>"><?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?></span>
+                <?php if (!empty($ev['recurring'])): ?><span class="badge badge-gold">Định kỳ</span><?php endif; ?>
                 <span class="badge badge-gray"><?= $vnDay ?></span>
               </div>
               <h3><?= htmlspecialchars($ev['title']) ?></h3>
               <div class="ev-meta">
                 <span><i data-lucide="clock"></i> <?= $dt->format('H:i') ?> · <?= $dt->format('d/m/Y') ?></span>
                 <?php if ($ev['location']): ?><span><i data-lucide="map-pin"></i> <?= htmlspecialchars($ev['location']) ?></span><?php endif; ?>
-                <?php if ($isLiturgy): ?><span><i data-lucide="list-music"></i> <?= $songCount ?>/6 bài hát</span><?php endif; ?>
+                <?php if ($isLiturgy && empty($ev['recurring'])): ?><span><i data-lucide="list-music"></i> <?= $songCount ?>/6 bài hát</span><?php endif; ?>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="openScheduleDetail(<?= $idx ?>)">
@@ -327,7 +343,7 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
             <span class="cal-num"><?= $day ?></span>
             <?php foreach ($byDay[$day] ?? [] as $idx):
               $item = $eventsJson[$idx];
-              $label = htmlspecialchars($item['title'] . ' · ' . $item['time']);
+              $label = htmlspecialchars($item['title'] . ' · ' . $item['kind_label'] . ' · ' . $item['time']);
             ?>
               <button type="button" class="cal-ev-chip <?= $item['is_liturgy'] ? '' : 'rehearsal' ?>"
                       aria-label="<?= $label ?>" title="<?= $label ?>" onclick="openScheduleDetail(<?= $idx ?>)">

@@ -421,6 +421,7 @@
     }
   </style>
   <script src="/assets/search.js?v=20261216"></script>
+  <link rel="stylesheet" href="/assets/admin.css?v=20261216b"/>
 </head>
 <body>
 <div class="admin-shell">
@@ -442,8 +443,21 @@
   </div>
 </div>
 
+<nav class="admin-dock" aria-label="Điều hướng nhanh">
+  <?php foreach ([
+    ['dashboard', '/admin/dashboard', 'layout-dashboard', 'Tổng quan'],
+    ['members', '/admin/members', 'users', 'Ca viên'],
+    ['events', '/admin/events', 'calendar-days', 'Lịch'],
+    ['rollcall', '/admin/events?period=today&mode=attendance', 'list-checks', 'Điểm danh'],
+    ['attendance', '/admin/attendance/stats', 'chart-column', 'Thống kê'],
+  ] as [$key, $href, $glyph, $label]): ?>
+    <a href="<?= $href ?>" <?= ($active_menu === $key || ($key === 'events' && $active_menu === 'week')) ? 'aria-current="page"' : '' ?>>
+      <i data-lucide="<?= $glyph ?>"></i><?= $label ?>
+    </a>
+  <?php endforeach; ?>
+</nav>
 <div id="sidebarOverlay" style="display:none;position:fixed;inset:0;background:rgba(8,17,38,.55);z-index:290;backdrop-filter:blur(2px)"></div>
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 window.lucide?.createIcons();
@@ -517,7 +531,7 @@ document.getElementById('sidebarToggle')?.addEventListener('click', () => {
   collapsed = !collapsed;
   if (!isMobile()) localStorage.setItem('sidebarCollapsed', collapsed);
   applySidebar();
-  if (isMobile() && !collapsed) navSearch.focus();
+  if (isMobile() && !collapsed) sidebar.querySelector('.sidebar-brand').focus();
 });
 overlay?.addEventListener('click', () => {
   collapsed = true;

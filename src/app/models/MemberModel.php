@@ -70,14 +70,16 @@ class MemberModel extends BaseModel
             $params[':member_class'] = $memberClass;
         }
 
-        if ($search) {
-            $like              = '%' . $search . '%';
-            $where[]           = '(name ILIKE :s1 OR phone ILIKE :s2 OR duty ILIKE :s3 OR saint_name ILIKE :s4 OR email ILIKE :s5)';
-            $params[':s1']     = $like;
-            $params[':s2']     = $like;
-            $params[':s3']     = $like;
-            $params[':s4']     = $like;
-            $params[':s5']     = $like;
+        if (trim($search) !== '') {
+            // Translate both operands in PostgreSQL without requiring the unaccent extension.
+            $letters = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+            $plain = str_repeat('a', 17) . str_repeat('e', 11) . 'iiiii'
+                . str_repeat('o', 17) . str_repeat('u', 11) . 'yyyyyd';
+            $letters .= mb_strtoupper($letters);
+            $plain .= $plain;
+            $where[] = "translate(concat_ws(' ', saint_name, name, phone, duty, email, member_class, roster_no),
+                           '$letters', '$plain') ILIKE translate(:search, '$letters', '$plain')";
+            $params[':search'] = '%' . trim($search) . '%';
         }
 
         $whereClause = implode(' AND ', $where);
@@ -211,8 +213,8 @@ class MemberModel extends BaseModel
      * Xóa mềm / khôi phục / đổi trạng thái hàng loạt (tối đa 500).
      *
      * @param string[] $ids
-     * @param string   $action  'archive' | 'restore' | 'status'
-     * @param string   $status  Chỉ dùng khi action = 'status'
+     * @param string   $action  'archive' | 'restore' | 'status' | 'voice'
+     * @param string   $status  Trạng thái hoặc bè hát mới
      * @return int Số hàng bị ảnh hưởng
      */
     public function manage(array $ids, string $action, string $status = ''): int
@@ -234,6 +236,15 @@ class MemberModel extends BaseModel
                 $sql    = "UPDATE public.choir_members SET archived_at = NULL
                            WHERE id IN ({$placeholders}) AND archived_at IS NOT NULL";
                 $params = $ids;
+                break;
+
+            case 'voice':
+                if (!in_array($status, self::VOICE_PARTS, true)) {
+                    throw new InvalidArgumentException('Bè hát không hợp lệ.');
+                }
+                $sql = "UPDATE public.choir_members SET voice_part = ?
+                        WHERE id IN ({$placeholders}) AND archived_at IS NULL";
+                $params = array_merge([$status], $ids);
                 break;
 
             case 'status':
@@ -274,20 +285,26 @@ class MemberModel extends BaseModel
             throw new \RuntimeException('Hồ sơ không tồn tại hoặc đã xóa.');
         }
 
-        // Xóa liên kết cũ nếu có
-        $del = $this->conn->prepare(
-            'DELETE FROM choir_private.member_accounts WHERE member_id = :mid'
-        );
-        $del->execute([':mid' => $memberId]);
+        if (!$userId) {
+            $del = $this->conn->prepare('DELETE FROM choir_private.member_accounts WHERE member_id = :mid');
+            $del->execute([':mid' => $memberId]);
+            return;
+        }
 
-        // Thêm liên kết mới nếu có userId
-        if ($userId) {
-            $ins = $this->conn->prepare(
-                'INSERT INTO choir_private.member_accounts (member_id, user_id)
-                 VALUES (:mid, :uid)
-                 ON CONFLICT (member_id) DO UPDATE SET user_id = :uid2'
-            );
-            $ins->execute([':mid' => $memberId, ':uid' => $userId, ':uid2' => $userId]);
+        // One atomic upsert keeps the prior account if a replacement is rejected.
+        $ins = $this->conn->prepare(
+            'INSERT INTO choir_private.member_accounts (member_id, user_id)
+             VALUES (:mid, :uid)
+             ON CONFLICT (member_id) DO UPDATE SET user_id = EXCLUDED.user_id'
+        );
+        try {
+            $ins->execute([':mid' => $memberId, ':uid' => $userId]);
+        } catch (PDOException $e) {
+            throw new RuntimeException(match ($e->getCode()) {
+                '23505' => 'Tài khoản đã liên kết với ca viên khác.',
+                '23503', '22P02' => 'Không tìm thấy tài khoản. Vui lòng kiểm tra UUID.',
+                default => 'Không thể lưu liên kết. Vui lòng thử lại.',
+            }, 0, $e);
         }
     }
 
@@ -328,7 +345,10 @@ class MemberModel extends BaseModel
         }
 
         $birthDate = trim($data['birth_date'] ?? '');
-        if ($birthDate && !preg_match('/^\d{4}(-\d{2}-\d{2})?$/', $birthDate)) {
+        if ($birthDate !== '' && (
+            !preg_match('/^([1-9]\d{3})(?:-(\d{2})-(\d{2}))?$/D', $birthDate, $parts)
+            || (isset($parts[2]) && !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]))
+        )) {
             throw new \InvalidArgumentException('Ngày sinh không hợp lệ. Nhập năm (VD: 1995) hoặc ngày đầy đủ (VD: 1995-08-15).');
         }
 
