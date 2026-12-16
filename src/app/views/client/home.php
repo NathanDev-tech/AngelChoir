@@ -7,21 +7,24 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
   position: relative;
   overflow: hidden;
   background: var(--navy-900);
-  padding: 4.5rem 0 5.5rem;
+  padding: clamp(3.5rem, 7vw, 6rem) 0 5.75rem;
 }
 .hero-art {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; opacity: .78; pointer-events: none;
+  object-fit: cover; opacity: .56; pointer-events: none;
 }
 .hero-scrim {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(14, 26, 43, .45) 0%, rgba(23, 40, 63, .72) 100%);
+  background:
+    radial-gradient(ellipse at 79% 42%, rgba(198, 166, 106, .16), transparent 56%),
+    linear-gradient(105deg, rgba(14, 26, 43, .94), rgba(14, 26, 43, .46));
   pointer-events: none;
 }
 .hero-inner {
   position: relative; z-index: 2;
   max-width: 1180px; margin: 0 auto; padding: 0 1.5rem;
-  display: grid; grid-template-columns: 1.25fr .75fr; gap: 3rem; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 5vw, 4.5rem); align-items: center;
 }
 .hero-eyebrow {
   display: inline-flex; align-items: center; gap: .5rem;
@@ -53,26 +56,34 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
 }
 .hero-actions { display: flex; gap: .85rem; flex-wrap: wrap; }
 
-.hero-emblem-card {
-  background: rgba(255, 255, 255, .06);
-  border: 1px solid rgba(198, 166, 106, .32);
+.hero-figure {
+  min-width: 0;
+  margin: 0;
+}
+.hero-painting {
+  padding: .45rem;
+  background: rgba(198, 166, 106, .09);
+  border: 1px solid rgba(198, 166, 106, .52);
   border-radius: var(--radius-xl);
-  padding: 2rem 1.5rem;
-  text-align: center;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 42px rgba(4, 11, 24, .42);
 }
-.hero-emblem-card img {
-  width: 156px; height: 156px; margin: 0 auto 1.1rem;
-  border-radius: 50%; object-fit: cover;
-  border: 2px solid var(--gold-500);
-  background: #fff;
-  box-shadow: 0 16px 36px rgba(14, 26, 43, .45);
+.hero-painting img {
+  width: 100%; height: auto;
+  aspect-ratio: 6 / 5;
+  object-fit: cover; object-position: center top;
+  border-radius: calc(var(--radius-xl) - .45rem);
+  background: var(--navy-900);
 }
-.hero-emblem-card h2 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.35rem; font-weight: 600; color: #fff; margin-bottom: .25rem;
+.hero-caption {
+  margin: .75rem .45rem 0;
+  color: var(--gold-400);
+  font-size: .78rem;
 }
-.hero-emblem-card p { font-size: .8rem; color: var(--gold-400); }
+.hero-caption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 
 /* ── STATS STRIP ───────────────────────────────────────────────── */
 .stats-wrap { max-width: 1180px; margin: -2.5rem auto 0; padding: 0 1.5rem; position: relative; z-index: 10; }
@@ -138,6 +149,11 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
 .pillar-item p { font-size: .83rem; color: var(--text-muted); line-height: 1.55; }
 
 /* ── THREE ARCHANGELS ──────────────────────────────────────────── */
+.patron-emblem {
+  width: 80px; height: 80px; margin: 0 auto .85rem;
+  border-radius: 50%; border: 1px solid var(--gold-500);
+  background: #fff; object-fit: cover;
+}
 .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
 .arch-card {
   background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-xl);
@@ -232,10 +248,6 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
 .join-banner p { font-size: .93rem; color: rgba(255, 255, 255, .82); line-height: 1.7; max-width: 560px; }
 
 @media (max-width: 1024px) {
-  .hero-inner { grid-template-columns: 1fr; text-align: center; }
-  .hero-subtitle { margin-left: auto; margin-right: auto; }
-  .hero-actions { justify-content: center; }
-  .hero-emblem-card { max-width: 340px; margin: 0 auto; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .stat-cell:nth-child(2) { border-right: none; }
   .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--ivory-200); }
@@ -244,8 +256,15 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
   .voices-wrap { grid-template-columns: repeat(2, 1fr); }
   .join-banner { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
 }
+@media (max-width: 760px) {
+  .hero-inner { grid-template-columns: 1fr; max-width: 580px; }
+  .hero-scrim {
+    background: linear-gradient(165deg, rgba(14, 26, 43, .96), rgba(14, 26, 43, .65));
+  }
+}
 @media (max-width: 640px) {
   .hero { padding: 3.25rem 0 4.25rem; }
+  .hero-inner { padding: 0 1rem; }
   .stats-wrap { padding: 0 1rem; margin-top: -1.75rem; }
   .home-section { padding: 3rem 1rem 0; }
   .stats-grid, .voices-wrap { grid-template-columns: 1fr; }
@@ -278,11 +297,15 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
       </div>
     </div>
 
-    <div class="hero-emblem-card">
-      <img src="/assets/logo.png" alt="Huy hiệu Ca Đoàn Thiên Thần — Ba Tổng Lãnh Thiên Thần"/>
-      <h2>Ba Tổng Lãnh Thiên Thần</h2>
-      <p>Gabriel · Michael · Raphael</p>
-    </div>
+    <figure class="hero-figure">
+      <div class="hero-painting">
+        <img src="/assets/images/singing-angels.jpg" width="795" height="1300"
+             fetchpriority="high" alt="Các thiên thần mặc áo lễ cùng cất tiếng hát bên sách nhạc"/>
+      </div>
+      <figcaption class="hero-caption">
+        <a href="https://commons.wikimedia.org/wiki/File:Jan_van_Eyck_-_The_Ghent_Altarpiece_-_Singing_Angels_(detail)_-_WGA07641.jpg">Singing Angels</a> (trích đoạn) · Jan van Eyck
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -361,6 +384,8 @@ $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', '
 <!-- 4. BA TỔNG LÃNH THIÊN THẦN -->
 <section class="home-section" id="bon-mang">
   <div class="sec-head center">
+    <img class="patron-emblem" src="/assets/logo.png" width="80" height="80"
+         loading="lazy" alt="Huy hiệu Ca Đoàn Thiên Thần"/>
     <span class="sec-kicker">Đấng Bảo Trợ</span>
     <h2 class="sec-title">Ba Tổng Lãnh Thiên Thần</h2>
     <p class="sec-desc">Ca đoàn nhận Ba Tổng Lãnh Thiên Thần làm bổn mạng, noi gương tinh thần sứ giả, trung tín và đồng hành.</p>
