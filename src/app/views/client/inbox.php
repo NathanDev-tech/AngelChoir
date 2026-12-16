@@ -1,4 +1,5 @@
 <style>
+.inbox-wrap [hidden] { display: none; }
 .inbox-wrap { max-width: 880px; margin: 0 auto; padding: 2.25rem 1.5rem 3.5rem; }
 .inbox-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -68,24 +69,32 @@
 
   <?php if (!empty($items)): ?>
     <div class="inbox-toolbar">
-      <div class="pill-tabs" role="tablist" aria-label="Lọc thông báo">
+      <div class="pill-tabs" role="group" aria-label="Lọc thông báo">
         <button type="button" class="pill-tab active" data-filter="all">Tất cả</button>
         <?php if (!empty($session_user['user_id'])): ?>
           <button type="button" class="pill-tab" data-filter="unread">Chưa đọc</button>
         <?php endif; ?>
         <button type="button" class="pill-tab" data-filter="pinned">Đã ghim</button>
       </div>
-      <span class="text-xs text-muted"><?= count($items) ?> thông báo</span>
+      <span id="resultCount" role="status" class="text-sm text-muted"></span>
+      <input type="search" class="form-control" id="inboxSearch" placeholder="Tìm tiêu đề hoặc nội dung trên trang này…" aria-label="Tìm thông báo trên trang này"/>
+    </div>
+    <div id="noResults" class="empty-state" hidden>
+      <h4>Không tìm thấy thông báo phù hợp</h4>
+      <button class="btn btn-outline btn-sm mt-3" type="button" id="clearFilter">Xóa bộ lọc</button>
     </div>
   <?php endif; ?>
 
-  <?php if (empty($items)): ?>
+  <?php if (empty($db_connected)): ?>
+    <p class="alert alert-warning" role="status">Chưa tải được đầy đủ thông báo. <a href="">Thử lại</a></p>
+  <?php endif; ?>
+  <?php if (empty($items) && !empty($db_connected)): ?>
     <div class="empty-state">
       <div class="empty-icon"><i data-lucide="bell-off"></i></div>
       <h4>Chưa có thông báo nào</h4>
       <p>Ban Điều Hành chưa đăng thông báo mới. Vui lòng quay lại sau.</p>
     </div>
-  <?php else: ?>
+  <?php elseif (!empty($items)): ?>
     <div id="annList">
       <?php foreach ($items as $ann):
         $isUnread = !empty($session_user['user_id']) && empty($ann['is_read']);
@@ -138,7 +147,7 @@
 </div>
 
 <!-- Detail Modal -->
-<div id="annModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeAnnDetail()">
+<dialog id="annModal" class="modal-overlay" aria-labelledby="amTitle" onclick="if(event.target===this)closeAnnDetail()">
   <div class="modal-box" style="max-width:600px">
     <div class="modal-header">
       <div class="modal-title" id="amTitle">Thông báo</div>
@@ -149,23 +158,48 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="closeAnnDetail()">Đóng</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
 const IS_LOGGED_IN = <?= !empty($session_user['user_id']) ? 'true' : 'false' ?>;
 
-document.querySelectorAll('.inbox-toolbar .pill-tab').forEach(tab => {
+const inboxSearch = document.getElementById('inboxSearch');
+const tabs = document.querySelectorAll('.inbox-toolbar .pill-tab');
+let filter = 'all';
+
+function filterInbox() {
+  if (!inboxSearch) return;
+  const query = searchKey(inboxSearch.value);
+  let count = 0;
+  for (const tab of tabs) {
+    const selected = filter === tab.dataset.filter;
+    tab.classList.toggle('active', selected);
+    tab.setAttribute('aria-pressed', String(selected));
+  }
+  for (const card of document.querySelectorAll('#annList .ann-card')) {
+    const title = card.querySelector('.ann-card-title').textContent;
+    const body = card.querySelector('.ann-card-body').textContent;
+    const matches = filter === 'all' || card.dataset[filter] === '1';
+    card.hidden = !matches || !searchKey(title + ' ' + body).includes(query);
+    if (!card.hidden) count++;
+  }
+  document.getElementById('resultCount').textContent = count + ' thông báo';
+  document.getElementById('noResults').hidden = count > 0;
+}
+for (const tab of tabs) {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.inbox-toolbar .pill-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    const mode = tab.dataset.filter;
-    document.querySelectorAll('#annList .ann-card').forEach(card => {
-      if (mode === 'unread') card.style.display = card.dataset.unread === '1' ? '' : 'none';
-      else if (mode === 'pinned') card.style.display = card.dataset.pinned === '1' ? '' : 'none';
-      else card.style.display = '';
-    });
+    filter = tab.dataset.filter;
+    filterInbox();
   });
+}
+inboxSearch?.addEventListener('input', filterInbox);
+document.getElementById('clearFilter')?.addEventListener('click', () => {
+  inboxSearch.value = '';
+  filter = 'all';
+  filterInbox();
+  inboxSearch.focus();
 });
+filterInbox();
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -179,16 +213,16 @@ function openAnnDetail(ann) {
       <span class="text-xs text-muted">${esc(ann.date)}</span>
     </div>
     <div style="font-size:.94rem;color:var(--text-dark);line-height:1.8;white-space:pre-wrap">${esc(ann.body)}</div>`;
-  document.getElementById('annModal').style.display = 'flex';
+  document.getElementById('annModal').showModal();
   if (IS_LOGGED_IN && ann.unread) {
     const card = document.getElementById('ann-' + ann.id);
     if (card && card.dataset.unread === '1') markRead(ann.id, card.querySelector('.mark-read-btn'));
   }
 }
-function closeAnnDetail() { document.getElementById('annModal').style.display = 'none'; }
+function closeAnnDetail() { document.getElementById('annModal').close(); }
 
 function decrementUnreadCount() {
-  [document.getElementById('navUnreadBadge'), document.getElementById('inboxUnreadPill')].forEach(el => {
+  [...document.querySelectorAll('.nav-badge'), document.getElementById('inboxUnreadPill')].forEach(el => {
     if (!el) return;
     const current = parseInt(el.textContent, 10) || 0;
     const next = Math.max(0, current - 1);
@@ -214,6 +248,7 @@ async function markRead(id, btn) {
         el.querySelector('.unread-badge')?.remove();
         btn?.remove();
         decrementUnreadCount();
+        filterInbox();
       }
     } else if (btn) {
       btn.disabled = false;
@@ -224,8 +259,16 @@ async function markRead(id, btn) {
 async function markAllRead() {
   const btn = document.getElementById('markAllBtn');
   if (btn) btn.disabled = true;
-  const r = await fetch('/hop-thu/doc-tat', { method: 'POST' });
-  if ((await r.json()).success) location.reload();
-  else if (btn) btn.disabled = false;
+  try {
+    const r = await fetch('/hop-thu/doc-tat', { method: 'POST' });
+    if ((await r.json()).success) {
+      location.reload();
+      return;
+    }
+  } catch {
+    // Keep the button available for retry after a connection failure.
+  }
+  btn.disabled = false;
+  btn.textContent = 'Thử lại đánh dấu tất cả';
 }
 </script>

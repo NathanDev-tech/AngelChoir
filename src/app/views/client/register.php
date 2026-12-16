@@ -57,10 +57,10 @@
 <div class="auth-shell">
   <div class="auth-split">
     <div class="auth-aside">
-      <img src="/assets/images/hero-sanctuary.svg?v=20261209" alt="" class="auth-aside-art" aria-hidden="true"/>
+      <img src="/assets/images/angel-choir.webp" alt="" class="auth-aside-art" aria-hidden="true"/>
       <div>
         <div class="auth-aside-logo">
-          <img src="/assets/logo.png" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none'"/>
+          <img src="/assets/emblem.webp" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none'"/>
           <div>
             <strong>Ca Đoàn Thiên Thần</strong>
             <small>Giáo xứ Bắc Hòa · Xuân Lộc</small>

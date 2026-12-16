@@ -94,19 +94,13 @@ class ClientController extends BaseController
         $upcomingEvents    = [];
         $announcements     = [];
         $memberCount       = null;
-        $upcomingCount     = null;
-        $announcementCount = null;
-
         try {
             $upcomingEvents    = $this->events()->upcoming(5);
-            $upcomingResult    = $this->events()->list(period: 'upcoming', archived: false, page: 1, limit: 1);
-            $upcomingCount     = $upcomingResult['total'];
             $memberResult      = $this->members()->list(archived: false, page: 1, limit: 1);
             $memberCount       = $memberResult['total'];
 
             $annResult         = $this->announcements()->list(false, false, 1, 3);
             $announcements     = $annResult['data'];
-            $announcementCount = $annResult['total'];
 
             if ($this->isLoggedIn()) {
                 $reads   = $this->announcements()->readIds($_SESSION['UserID']);
@@ -121,8 +115,6 @@ class ClientController extends BaseController
         }
 
         $this->data['member_count']       = $memberCount;
-        $this->data['upcoming_count']     = $upcomingCount;
-        $this->data['announcement_count'] = $announcementCount;
         $this->data['upcoming_events']    = $upcomingEvents;
         $this->data['announcements']      = $announcements;
 
@@ -136,21 +128,39 @@ class ClientController extends BaseController
     {
         $this->loadCommonData();
 
-        $kind   = $_GET['kind']   ?? '';
+        $kind = $_GET['kind'] ?? '';
         $period = $_GET['period'] ?? 'upcoming';
-        $month  = $_GET['month']  ?? '';
+        $month = $_GET['month'] ?? '';
+        $calendar = ($_GET['view'] ?? '') === 'calendar';
         [$page] = $this->pagination();
 
-        $result = ['data' => [], 'total' => 0, 'page' => 1, 'limit' => 30, 'pages' => 0];
-        try {
-            $result = $this->events()->list(
-                kind: $kind, period: $period, month: $month,
-                archived: false, page: $page, limit: 30
-            );
-        } catch (\Throwable) {
-            $this->data['db_connected'] = false;
+        if (!in_array($kind, ['liturgy', 'rehearsal'], true)) $kind = '';
+        if (!in_array($period, ['past', 'all', 'upcoming'], true)) $period = 'upcoming';
+        if (!is_string($month) || !preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D', $month)) {
+            $month = '';
+        }
+        if ($calendar && !$month) {
+            $month = (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m');
         }
 
+        try {
+            $result = $this->events()->list(
+                kind: $kind, period: $month ? 'upcoming' : $period, month: $month,
+                page: $calendar ? 1 : $page, limit: $calendar ? 200 : 30
+            );
+            // A month may span multiple pages even at the model's maximum page size.
+            if ($calendar) {
+                for ($next = 2; $next <= $result['pages']; $next++) {
+                    $batch = $this->events()->list(kind: $kind, month: $month, page: $next, limit: 200);
+                    array_push($result['data'], ...$batch['data']);
+                }
+            }
+        } catch (\Throwable) {
+            $this->data['db_connected'] = false;
+            $result = ['data' => [], 'total' => 0, 'page' => 1, 'pages' => 0];
+        }
+
+        $this->data['calendar'] = $calendar;
         $this->data['events'] = $result['data'];
         $this->data['paging'] = $result;
         $this->data['kind']   = $kind;

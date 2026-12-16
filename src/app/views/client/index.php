@@ -4,42 +4,35 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="description" content="Ca Đoàn Thiên Thần — Giáo xứ Bắc Hòa, Giáo hạt Phú Thịnh, Giáo phận Xuân Lộc"/>
-  <title><?= htmlspecialchars($page_title ?? 'Ca Đoàn Thiên Thần') ?> — Ca Đoàn Thiên Thần</title>
+  <title><?= ($active_menu ?? '') === 'home' ? 'Ca Đoàn Thiên Thần · Giáo xứ Bắc Hòa' : htmlspecialchars($page_title ?? '') . ' — Ca Đoàn Thiên Thần' ?></title>
 
+  <link rel="icon" href="/assets/emblem.webp"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261209"/>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261216"/>
 
   <style>
-    body {
-      background-color: var(--ivory-100);
-      background-image: url('/assets/images/client-bg.svg?v=20261209');
-      background-size: cover;
-      background-position: center top;
-      background-attachment: fixed;
-    }
-
     /* ── HEADER ───────────────────────────────────────────────── */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 250;
-      background: rgba(23, 40, 63, .96);
+      background: rgba(255, 252, 246, .97);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(198, 166, 106, .28);
       transition: box-shadow var(--dur) var(--ease);
     }
-    .site-header.scrolled { box-shadow: 0 8px 24px rgba(14, 26, 43, .22); }
+    .site-header.scrolled { box-shadow: 0 5px 22px rgba(62, 30, 18, .09); }
     .site-header .inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      height: 70px;
-      max-width: 1180px;
+      height: 76px;
+      max-width: 1260px;
       margin: 0 auto;
       padding: 0 1.5rem;
     }
@@ -51,7 +44,7 @@
       min-width: 0;
     }
     .site-logo img, .site-logo .logo-fallback {
-      width: 40px; height: 40px;
+      width: 46px; height: 46px;
       border-radius: 50%;
       object-fit: cover;
       border: 1.5px solid rgba(198, 166, 106, .65);
@@ -68,9 +61,9 @@
     .site-logo-text strong {
       display: block;
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.12rem;
+      font-size: 1.32rem;
       font-weight: 700;
-      color: #fff;
+      color: var(--navy-900);
       line-height: 1.1;
       white-space: nowrap;
       overflow: hidden;
@@ -79,7 +72,7 @@
     .site-logo-text small {
       display: block;
       font-size: .7rem;
-      color: var(--gold-400);
+      color: var(--gold-700);
       font-weight: 500;
       margin-top: 2px;
       white-space: nowrap;
@@ -106,12 +99,18 @@
       white-space: nowrap;
     }
     .nav-link svg { width: 15px; height: 15px; }
-    .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
-    .nav-link.active {
-      color: var(--gold-400);
-      background: rgba(198, 166, 106, .14);
-      font-weight: 600;
+    .site-nav .nav-link { color: var(--text-dark); }
+    .site-nav .nav-link:hover, .site-nav .nav-link.active { color: var(--navy-800); }
+    .site-nav .nav-link.active::after {
+      content: ""; position: absolute; inset: auto .85rem -.25rem;
+      height: 2px; background: var(--gold-600);
     }
+    .mobile-drawer .nav-link:is(:hover, .active) { background: #ffffff19; color: var(--gold-400); }
+    .site-header .btn { border-radius: 99px; padding: .75rem 1.15rem; }
+    .site-header :is(.mobile-menu-btn, .header-user) {
+      color: var(--navy-900); background: var(--ivory-50); border-color: var(--ivory-200);
+    }
+    .site-header .header-user .chevron { color: inherit !important; }
     .nav-badge {
       background: #B83232;
       color: #fff;
@@ -180,13 +179,13 @@
     .mobile-drawer {
       display: none;
       position: fixed;
-      top: 70px; left: 0; right: 0;
+      top: 76px; left: 0; right: 0;
       background: var(--navy-900);
       border-bottom: 1px solid rgba(198, 166, 106, .3);
       padding: 1rem 1.25rem 1.5rem;
       z-index: 240;
       box-shadow: var(--shadow-lg);
-      max-height: calc(100vh - 70px);
+      max-height: calc(100vh - 76px);
       overflow-y: auto;
     }
     .mobile-drawer.open { display: block; }
@@ -205,7 +204,7 @@
       border-top: 1px solid rgba(255, 255, 255, .12);
     }
 
-    .site-main { min-height: calc(100vh - 70px - 320px); }
+    .site-main { min-height: calc(100vh - 76px - 320px); }
 
     /* ── FOOTER ───────────────────────────────────────────────── */
     .site-footer {
@@ -257,31 +256,39 @@
     }
     .footer-motto { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: .95rem; color: var(--gold-400); }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1130px) {
       .site-nav { display: none; }
-      .desktop-auth-group { display: none; }
+      .desktop-auth-group .btn-ghost { display: none; }
+      .desktop-auth-group .btn-primary { padding: .65rem .85rem; }
       .mobile-menu-btn { display: flex; }
       .header-user span, .header-user .chevron { display: none; }
+      .site-logo { flex-shrink: 1; }
       .header-user { padding: .28rem; }
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
       .footer-brand { grid-column: 1 / -1; }
     }
+    @media (max-width: 380px) {
+      .desktop-auth-group { display: none; }
+    }
     @media (max-width: 640px) {
       .site-header .inner { padding: 0 1rem; gap: .6rem; }
       .site-logo-text strong { font-size: 1rem; }
+      .desktop-auth-group svg { display: none; }
       .footer-grid { grid-template-columns: 1fr; gap: 1.6rem; }
       .footer-inner { padding: 0 1rem; }
       .footer-bottom { flex-direction: column; text-align: center; }
       .site-footer { margin-top: 3rem; }
     }
   </style>
+  <script src="/assets/search.js?v=20261216"></script>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Đến nội dung chính</a>
 
 <header class="site-header" id="siteHeader">
   <div class="inner">
     <a href="/" class="site-logo" aria-label="Ca Đoàn Thiên Thần">
-      <img src="/assets/logo.png" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <img src="/assets/emblem.webp" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
       <div class="logo-fallback">✝</div>
       <div class="site-logo-text">
         <strong>Ca Đoàn Thiên Thần</strong>
@@ -292,6 +299,7 @@
     <nav class="site-nav" aria-label="Điều hướng chính">
       <a href="/" class="nav-link <?= ($active_menu??'')==='home'?'active':'' ?>">Trang chủ</a>
       <a href="/#gioi-thieu" class="nav-link">Giới thiệu</a>
+      <a href="/#bon-be" class="nav-link">Bốn bè hát</a>
       <a href="/lich" class="nav-link <?= ($active_menu??'')==='schedule'?'active':'' ?>">Lịch sinh hoạt</a>
       <a href="/hop-thu" class="nav-link <?= ($active_menu??'')==='inbox'?'active':'' ?>">
         Thông báo
@@ -329,8 +337,8 @@
         </div>
       <?php else: ?>
         <div class="desktop-auth-group">
-          <a href="/login"    class="btn btn-glass btn-sm">Đăng nhập</a>
-          <a href="/gia-nhap" class="btn btn-gold btn-sm">Đăng ký gia nhập</a>
+          <a href="/login" class="btn btn-ghost btn-sm">Đăng nhập</a>
+          <a href="/gia-nhap" class="btn btn-primary btn-sm">Gia nhập <i data-lucide="arrow-up-right"></i></a>
         </div>
       <?php endif; ?>
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobileDrawer">
@@ -345,6 +353,7 @@
   <nav class="flex flex-col gap-1" aria-label="Menu di động">
     <a href="/" class="nav-link <?= ($active_menu??'')==='home'?'active':'' ?>"><i data-lucide="home"></i> Trang chủ</a>
     <a href="/#gioi-thieu" class="nav-link" onclick="closeMobileDrawer()"><i data-lucide="book-open"></i> Giới thiệu</a>
+    <a href="/#bon-be" class="nav-link" onclick="closeMobileDrawer()"><i data-lucide="music"></i> Bốn bè hát</a>
     <a href="/lich" class="nav-link <?= ($active_menu??'')==='schedule'?'active':'' ?>"><i data-lucide="calendar-days"></i> Lịch sinh hoạt</a>
     <a href="/hop-thu" class="nav-link <?= ($active_menu??'')==='inbox'?'active':'' ?>">
       <i data-lucide="bell"></i> Thông báo
@@ -380,7 +389,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <div class="logo-row">
-          <img src="/assets/logo.png" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none'"/>
+          <img src="/assets/emblem.webp" alt="Logo Ca Đoàn Thiên Thần" onerror="this.style.display='none'"/>
           <div>
             <strong>Ca Đoàn Thiên Thần</strong>
             <small>Giáo xứ Bắc Hòa · Giáo hạt Phú Thịnh · Giáo phận Xuân Lộc</small>
@@ -436,7 +445,7 @@
 </footer>
 
 <script>
-  lucide.createIcons();
+  window.lucide?.createIcons();
 
   const mBtn = document.getElementById('mobileMenuBtn');
   const mDrawer = document.getElementById('mobileDrawer');
@@ -447,36 +456,50 @@
     mDrawer.setAttribute('aria-hidden', 'true');
     mBtn.setAttribute('aria-expanded', 'false');
     mBtn.innerHTML = '<i data-lucide="menu"></i>';
-    lucide.createIcons();
+    window.lucide?.createIcons();
   }
 
   mBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
+    closeUserMenu();
     const isOpen = mDrawer.classList.toggle('open');
     mDrawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     mBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     mBtn.innerHTML = isOpen ? '<i data-lucide="x"></i>' : '<i data-lucide="menu"></i>';
-    lucide.createIcons();
+    window.lucide?.createIcons();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMobileDrawer();
+    if (e.key !== 'Escape') return;
+    if (mDrawer.classList.contains('open')) {
+      closeMobileDrawer();
+      mBtn.focus();
+    }
+    if (uMenu?.classList.contains('open')) {
+      closeUserMenu();
+      uBtn.focus();
+    }
   });
+
+  window.matchMedia('(max-width: 1130px)').addEventListener('change', closeMobileDrawer);
 
   // Client user dropdown
   const uBtn = document.getElementById('clientUserBtn');
   const uMenu = document.getElementById('clientUserMenu');
   uBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
+    closeMobileDrawer();
     const open = uMenu.classList.toggle('open');
     uBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   document.addEventListener('click', (e) => {
-    if (uMenu && !uMenu.contains(e.target)) {
-      uMenu.classList.remove('open');
-      uBtn?.setAttribute('aria-expanded', 'false');
-    }
+    if (!uMenu?.contains(e.target)) closeUserMenu();
+    if (mDrawer.classList.contains('open') && !mDrawer.contains(e.target)) closeMobileDrawer();
   });
+  function closeUserMenu() {
+    uMenu?.classList.remove('open');
+    uBtn?.setAttribute('aria-expanded', 'false');
+  }
 
   window.addEventListener('scroll', () => {
     document.getElementById('siteHeader')?.classList.toggle('scrolled', window.scrollY > 12);

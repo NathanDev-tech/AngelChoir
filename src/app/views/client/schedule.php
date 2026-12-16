@@ -1,7 +1,15 @@
 <?php
 $vnDays = ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-$calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month : date('Y-m');
-[$calYear, $calMonNum] = array_map('intval', explode('-', $calMonth));
+$zone = new DateTimeZone('Asia/Ho_Chi_Minh');
+$today = new DateTimeImmutable('today', $zone);
+$firstDay = $calendar ? new DateTimeImmutable($month . '-01', $zone) : null;
+$scheduleUrl = static function (array $changes) use ($kind, $month, $period, $calendar): string {
+    $params = array_replace([
+        'kind' => $kind, 'month' => $month, 'period' => $period,
+        'view' => $calendar ? 'calendar' : '',
+    ], $changes);
+    return '/lich?' . htmlspecialchars(http_build_query(array_filter($params)));
+};
 ?>
 <style>
 .page-hero {
@@ -104,7 +112,7 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
   padding: 1rem 1.35rem; background: var(--ivory-50); border-bottom: 1px solid var(--ivory-200);
 }
 .cal-toolbar h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--navy-900); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-dow {
   padding: .6rem .35rem; text-align: center; font-size: .72rem; font-weight: 700;
   color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em;
@@ -139,22 +147,33 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
   .ev-cal .m { background: none !important; color: var(--navy-900); padding: 0; font-size: .75rem; }
   .ev-cal .d { font-size: 1rem; padding: 0; }
   .ev-cal .y { padding: 0; font-size: .75rem; }
-  .cal-cell { min-height: 64px; padding: .3rem; }
-  .cal-ev-chip { font-size: .62rem; padding: .15rem .25rem; }
+  .cal-cell { min-height: 64px; padding: .15rem; }
+  .cal-toolbar { padding: .85rem .5rem; }
+  .cal-toolbar h2 { font-size: 1.14rem; }
+  .cal-toolbar a span, .cal-ev-chip span { display: none; }
+  .cal-toolbar a { min-width: 40px; min-height: 40px; }
+  .ev-main { width: 100%; overflow-wrap: anywhere; }
+  .kind-pill { padding: .6rem; font-size: .76rem; }
+  .cal-ev-chip { font-size: .62rem; padding: .45rem 0; text-align: center; }
 }
 @media print {
-  .site-header, .site-footer, .filter-card, .view-switch { display: none !important; }
+  .site-header, .site-footer, .filter-card, .view-switch, .modal-footer, .modal-close,
+  body:has(#schedModal[open]) .site-main > :not(#schedModal) { display: none !important; }
+  #schedModal[open], #schedModal .modal-box {
+    position: static; width: 100%; height: auto; max-width: none; max-height: none;
+    overflow: visible; box-shadow: none; background: white; opacity: 1;
+  }
 }
 </style>
 
 <div class="page-hero">
-  <img src="/assets/images/sacred-music-banner.svg?v=20261209" alt="" class="page-hero-bg" aria-hidden="true"/>
+  <img src="/assets/images/angel-choir.webp" alt="" class="page-hero-bg" aria-hidden="true"/>
   <div class="container">
-    <div class="page-hero-title">
+    <div class="page-hero-title" role="heading" aria-level="1">
       <div class="hi"><i data-lucide="calendar-days"></i></div>
-      Lịch Sinh Hoạt Ca Đoàn
+      Lịch sinh hoạt
     </div>
-    <p class="page-hero-sub">Lịch tập hát hàng tuần, lịch phụng vụ Thánh lễ và phiếu bài hát — Giáo xứ Bắc Hòa</p>
+    <p class="page-hero-sub">Tập hát, Thánh lễ và phiếu bài hát theo giờ Việt Nam.</p>
   </div>
 </div>
 
@@ -164,29 +183,35 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
   <form method="GET" class="filter-card">
     <div class="filter-row">
       <div class="kind-pills" role="group" aria-label="Lọc theo loại lịch">
-        <a href="?kind=&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind===''?'active':''?>">Tất cả</a>
-        <a href="?kind=liturgy&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind==='liturgy'?'active':''?>"><i data-lucide="church"></i> Phụng vụ</a>
-        <a href="?kind=rehearsal&period=<?=urlencode($period)?>&month=<?=urlencode($month??'')?>" class="kind-pill <?=$kind==='rehearsal'?'active':''?>"><i data-lucide="music"></i> Tập hát</a>
+        <a href="<?= $scheduleUrl(['kind' => '']) ?>" class="kind-pill <?=$kind===''?'active':''?>">Tất cả</a>
+        <a href="<?= $scheduleUrl(['kind' => 'liturgy']) ?>" class="kind-pill <?=$kind==='liturgy'?'active':''?>"><i data-lucide="church"></i> Phụng vụ</a>
+        <a href="<?= $scheduleUrl(['kind' => 'rehearsal']) ?>" class="kind-pill <?=$kind==='rehearsal'?'active':''?>"><i data-lucide="music"></i> Tập hát</a>
       </div>
 
-      <div class="view-switch" role="tablist" aria-label="Chế độ hiển thị lịch">
-        <button type="button" class="view-btn active" id="btnListView" onclick="setViewMode('list')"><i data-lucide="list"></i> Danh sách</button>
-        <button type="button" class="view-btn" id="btnCalView" onclick="setViewMode('calendar')"><i data-lucide="calendar"></i> Lịch tháng</button>
-      </div>
+      <nav class="view-switch" aria-label="Chế độ hiển thị lịch">
+        <a href="<?= $scheduleUrl(['view' => '']) ?>" class="view-btn <?= !$calendar ? 'active' : '' ?>"><i data-lucide="list"></i> Danh sách</a>
+        <a href="<?= $scheduleUrl(['view' => 'calendar']) ?>" class="view-btn <?= $calendar ? 'active' : '' ?>"><i data-lucide="calendar"></i> Lịch tháng</a>
+      </nav>
     </div>
 
     <div class="filter-row">
       <div class="filter-controls">
-        <input type="hidden" name="kind" value="<?=htmlspecialchars($kind)?>"/>
-        <select name="period" class="form-control" onchange="this.form.submit()" aria-label="Khoảng thời gian">
-          <option value="upcoming" <?=$period==='upcoming'?'selected':''?>>Sắp tới</option>
-          <option value="all"      <?=$period==='all'     ?'selected':''?>>Tất cả thời gian</option>
-          <option value="past"     <?=$period==='past'    ?'selected':''?>>Đã qua</option>
-        </select>
-        <input type="month" name="month" class="form-control" value="<?=htmlspecialchars($month??'')?>" aria-label="Lọc theo tháng năm"/>
+        <input type="hidden" name="kind" value="<?= htmlspecialchars($kind) ?>"/>
+        <?php if ($calendar): ?>
+          <input type="hidden" name="view" value="calendar"/>
+          <a href="<?= $scheduleUrl(['month' => $today->format('Y-m')]) ?>" class="btn btn-outline btn-sm">Tháng này</a>
+        <?php else: ?>
+          <select name="period" class="form-control" onchange="this.form.elements.month.value=''; this.form.submit()" aria-label="Khoảng thời gian">
+            <?php if ($month): ?><option disabled selected>Theo tháng</option><?php endif; ?>
+            <option value="upcoming" <?= !$month && $period==='upcoming'?'selected':'' ?>>Sắp tới</option>
+            <option value="all" <?= !$month && $period==='all'?'selected':'' ?>>Tất cả thời gian</option>
+            <option value="past" <?= !$month && $period==='past'?'selected':'' ?>>Đã qua</option>
+          </select>
+        <?php endif; ?>
+        <input type="month" name="month" class="form-control" value="<?= htmlspecialchars($month) ?>" aria-label="Lọc theo tháng năm"/>
         <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="filter"></i> Lọc</button>
-        <?php if ($kind || $period !== 'upcoming' || !empty($month)): ?>
-          <a href="/lich" class="btn btn-outline btn-sm"><i data-lucide="rotate-ccw"></i> Đặt lại bộ lọc</a>
+        <?php if ($kind || $period !== 'upcoming' || $month): ?>
+          <a href="/lich" class="btn btn-outline btn-sm">Đặt lại</a>
         <?php endif; ?>
       </div>
       <span class="text-xs text-muted">Tập hát cố định: Thứ Bảy 19:00 · Thánh lễ CN: 05:00 &amp; 09:00</span>
@@ -195,18 +220,19 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
 
   <?php
   $eventsJson = [];
+  $byDay = [];
   $songFields = ['entrance','psalm','alleluia','offertory','communion','recessional'];
   $songLabels = ['Nhập Lễ','Đáp Ca','Tung Hô Tin Mừng','Dâng Lễ','Hiệp Lễ','Kết Lễ'];
   foreach ($events as $ev) {
-    $dt = new DateTime($ev['starts_at']);
+    $dt = (new DateTimeImmutable($ev['starts_at'], $zone))->setTimezone($zone);
     $vnDay = $vnDays[(int)$dt->format('w')];
     $isLiturgy = $ev['kind'] === 'liturgy';
     $songs = [];
     foreach ($songFields as $i => $k) { $songs[$songLabels[$i]] = $ev[$k] ?? ''; }
+    $byDay[(int)$dt->format('j')][] = count($eventsJson);
     $eventsJson[] = [
+      'utc' => $dt->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'),
       'id'         => $ev['id'],
-      'date'       => $dt->format('Y-m-d'),
-      'day'        => (int)$dt->format('d'),
       'time_short' => $dt->format('H:i'),
       'title'      => $ev['title'],
       'kind'       => $ev['kind'],
@@ -220,9 +246,12 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
   }
   ?>
 
-  <!-- LIST VIEW -->
+  <?php if (empty($db_connected)): ?>
+    <p class="alert alert-warning" role="status">Chưa tải được đầy đủ lịch. <a href="<?= $scheduleUrl([]) ?>">Thử lại</a></p>
+  <?php endif; ?>
+  <?php if (!$calendar): ?>
   <div id="listViewPanel">
-    <?php if (empty($events)): ?>
+    <?php if (empty($events) && !empty($db_connected)): ?>
       <div class="empty-state">
         <div class="empty-icon"><i data-lucide="calendar-x"></i></div>
         <h4>Chưa có lịch trong khoảng thời gian này</h4>
@@ -234,7 +263,7 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
       </div>
     <?php else: ?>
       <?php foreach ($events as $idx => $ev):
-        $dt        = new DateTime($ev['starts_at']);
+        $dt        = (new DateTimeImmutable($ev['starts_at'], $zone))->setTimezone($zone);
         $vnDay     = $vnDays[(int)$dt->format('w')];
         $isLiturgy = $ev['kind'] === 'liturgy';
         $songCount = count(array_filter(array_map(fn($k) => $ev[$k] ?? '', $songFields)));
@@ -279,26 +308,44 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
     <?php endif; ?>
   </div>
 
-  <!-- MONTHLY CALENDAR VIEW -->
-  <div id="calViewPanel" style="display:none">
+  <?php else: ?>
     <div class="cal-shell">
       <div class="cal-toolbar">
-        <button type="button" class="btn btn-outline btn-xs" onclick="shiftMonth(-1)"><i data-lucide="chevron-left"></i> Tháng trước</button>
-        <h2 id="calMonthTitle">Tháng <?= $calMonNum ?> / <?= $calYear ?></h2>
-        <button type="button" class="btn btn-outline btn-xs" onclick="shiftMonth(1)">Tháng sau <i data-lucide="chevron-right"></i></button>
+        <a class="btn btn-outline btn-xs" aria-label="Tháng trước" href="<?= $scheduleUrl(['month' => $firstDay->modify('-1 month')->format('Y-m')]) ?>"><i data-lucide="chevron-left"></i><span>Tháng trước</span></a>
+        <h2>Tháng <?= $firstDay->format('n / Y') ?></h2>
+        <a class="btn btn-outline btn-xs" aria-label="Tháng sau" href="<?= $scheduleUrl(['month' => $firstDay->modify('+1 month')->format('Y-m')]) ?>"><span>Tháng sau</span><i data-lucide="chevron-right"></i></a>
       </div>
       <div class="cal-grid">
-        <div class="cal-dow">CN</div><div class="cal-dow">T2</div><div class="cal-dow">T3</div>
-        <div class="cal-dow">T4</div><div class="cal-dow">T5</div><div class="cal-dow">T6</div><div class="cal-dow">T7</div>
+        <?php foreach (['CN','T2','T3','T4','T5','T6','T7'] as $name): ?>
+          <div class="cal-dow"><?= $name ?></div>
+        <?php endforeach; ?>
+        <?php for ($i = 0; $i < (int)$firstDay->format('w'); $i++): ?>
+          <div class="cal-cell muted"></div>
+        <?php endfor; ?>
+        <?php for ($day = 1; $day <= (int)$firstDay->format('t'); $day++): ?>
+          <div class="cal-cell <?= $today->format('Y-m-j') === $month . '-' . $day ? 'today' : '' ?>">
+            <span class="cal-num"><?= $day ?></span>
+            <?php foreach ($byDay[$day] ?? [] as $idx):
+              $item = $eventsJson[$idx];
+              $label = htmlspecialchars($item['title'] . ' · ' . $item['time']);
+            ?>
+              <button type="button" class="cal-ev-chip <?= $item['is_liturgy'] ? '' : 'rehearsal' ?>"
+                      aria-label="<?= $label ?>" title="<?= $label ?>" onclick="openScheduleDetail(<?= $idx ?>)">
+                <?= $item['time_short'] ?><span> <?= htmlspecialchars($item['title']) ?></span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        <?php endfor; ?>
       </div>
-      <div class="cal-grid" id="calDaysGrid"></div>
+      <?php if (!$events && !empty($db_connected)): ?>
+        <p class="p-4 text-sm text-muted">Chưa có lịch phù hợp trong tháng này.</p>
+      <?php endif; ?>
     </div>
-  </div>
-
+  <?php endif; ?>
 </div>
 
 <!-- Event Detail Modal -->
-<div id="schedModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeSchedModal()">
+<dialog id="schedModal" class="modal-overlay" aria-labelledby="smTitle" onclick="if(event.target===this)closeSchedModal()">
   <div class="modal-box">
     <div class="modal-header">
       <div class="modal-title" id="smTitle">Chi tiết lịch</div>
@@ -306,72 +353,16 @@ $calMonth = (!empty($month) && preg_match('/^\d{4}-\d{2}$/', $month)) ? $month :
     </div>
     <div class="modal-body" id="smBody"></div>
     <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-sm" id="saveEvent"><i data-lucide="calendar-plus"></i> Lưu lịch (.ics)</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="window.print()"><i data-lucide="printer"></i> In phiếu</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="closeSchedModal()">Đóng</button>
     </div>
   </div>
-</div>
+</dialog>
 
+<script src="/assets/calendar.js?v=20261216"></script>
 <script>
 const EVENTS_DATA = <?= json_encode($eventsJson, JSON_UNESCAPED_UNICODE) ?>;
-let curYear = <?= $calYear ?>;
-let curMonth = <?= $calMonNum ?>;
-
-function setViewMode(mode) {
-  const isCal = mode === 'calendar';
-  document.getElementById('listViewPanel').style.display = isCal ? 'none' : 'block';
-  document.getElementById('calViewPanel').style.display  = isCal ? 'block' : 'none';
-  document.getElementById('btnListView').classList.toggle('active', !isCal);
-  document.getElementById('btnCalView').classList.toggle('active', isCal);
-  if (isCal) renderCalendar();
-}
-
-function shiftMonth(delta) {
-  curMonth += delta;
-  if (curMonth > 12) { curMonth = 1; curYear++; }
-  if (curMonth < 1)  { curMonth = 12; curYear--; }
-  renderCalendar();
-}
-
-function renderCalendar() {
-  document.getElementById('calMonthTitle').textContent = `Tháng ${curMonth} / ${curYear}`;
-  const grid = document.getElementById('calDaysGrid');
-  grid.innerHTML = '';
-
-  const firstDow = new Date(curYear, curMonth - 1, 1).getDay();
-  const daysInMon = new Date(curYear, curMonth, 0).getDate();
-  const today = new Date();
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-
-  for (let i = 0; i < firstDow; i++) {
-    const empty = document.createElement('div');
-    empty.className = 'cal-cell muted';
-    grid.appendChild(empty);
-  }
-
-  for (let d = 1; d <= daysInMon; d++) {
-    const key = `${curYear}-${String(curMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const cell = document.createElement('div');
-    cell.className = 'cal-cell' + (key === todayKey ? ' today' : '');
-    const num = document.createElement('span');
-    num.className = 'cal-num';
-    num.textContent = d;
-    cell.appendChild(num);
-
-    EVENTS_DATA.forEach((ev, idx) => {
-      if (ev.date === key) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'cal-ev-chip ' + (ev.kind === 'rehearsal' ? 'rehearsal' : '');
-        chip.textContent = `${ev.time_short} ${ev.title}`;
-        chip.onclick = () => openScheduleDetail(idx);
-        cell.appendChild(chip);
-      }
-    });
-    grid.appendChild(cell);
-  }
-}
-
 function esc(s) {
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
@@ -379,6 +370,7 @@ function esc(s) {
 function openScheduleDetail(idx) {
   const ev = EVENTS_DATA[idx];
   if (!ev) return;
+  document.getElementById('saveEvent').onclick = () => downloadCalendar(ev);
   document.getElementById('smTitle').textContent = ev.title;
   let html = `<div style="display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap">
     <span class="badge ${ev.is_liturgy ? 'badge-navy' : 'badge-green'}">${esc(ev.kind_label)}</span>
@@ -397,7 +389,7 @@ function openScheduleDetail(idx) {
     html += `</div>`;
   }
   document.getElementById('smBody').innerHTML = html;
-  document.getElementById('schedModal').style.display = 'flex';
+  document.getElementById('schedModal').showModal();
 }
-function closeSchedModal() { document.getElementById('schedModal').style.display = 'none'; }
+function closeSchedModal() { document.getElementById('schedModal').close(); }
 </script>

@@ -52,7 +52,7 @@
 <div class="page-header">
   <div class="page-header-left">
     <h1>Điểm danh buổi sinh hoạt</h1>
-    <p><?= htmlspecialchars($event['title']) ?> · <?= date('d/m/Y · H:i', strtotime($event['starts_at'])) ?></p>
+    <p><?= htmlspecialchars($event['title']) ?> · <?= (new DateTimeImmutable($event['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y · H:i') ?></p>
   </div>
   <div class="page-header-actions">
     <a href="/admin/events/<?= $event['id'] ?>" class="btn btn-outline"><i data-lucide="arrow-left"></i> Chi tiết lịch</a>

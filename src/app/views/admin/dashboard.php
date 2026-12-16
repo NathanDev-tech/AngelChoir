@@ -113,13 +113,24 @@
 @media (max-width: 640px) {
   .vp-legend { grid-template-columns: repeat(2, 1fr); }
   .quick-actions { grid-template-columns: 1fr; }
+  .kpi { flex-direction: column; align-items: flex-start; padding: 1rem; gap: .65rem; }
 }
+.dash-header {
+  border-radius: var(--radius-lg); padding: 1.65rem; align-items: center;
+  background: linear-gradient(100deg, #41121ff5, #5f1d30db 52%, #50132598),
+              url('/assets/images/angel-choir.webp') right 32% / cover;
+}
+.dash-header .page-header-left h1 { color: white; font-size: 2.4rem; }
+.dash-header .page-header-left p { color: #ffe6cd; }
+.kpi:hover { border-color: var(--gold-500); box-shadow: var(--shadow); }
+.kpi .kpi-num { font-variant-numeric: tabular-nums; color: var(--navy-900); }
+.dash-grid > * { min-width: 0; }
 </style>
 
-<div class="page-header">
+<div class="page-header dash-header">
   <div class="page-header-left">
-    <h1>Tổng quan Ban Điều Hành</h1>
-    <p>Theo dõi nhân sự, lịch phụng vụ, chuyên cần và đơn gia nhập Ca Đoàn Thiên Thần</p>
+    <h1>Bảng điều hành</h1>
+    <p>Ca Đoàn Thiên Thần · Giáo xứ Bắc Hòa</p>
   </div>
   <div class="page-header-actions">
     <?php
@@ -165,34 +176,34 @@
 
 <!-- KPI Cards -->
 <div class="kpi-grid">
-  <div class="kpi">
+  <a class="kpi" href="/admin/members">
     <div class="kpi-icon" style="background:var(--navy-50);color:var(--navy-800)"><i data-lucide="users"></i></div>
     <div>
       <div class="kpi-num"><?= (int)($stats['total_members'] ?? 0) ?></div>
       <div class="kpi-label">Ca viên đang sinh hoạt</div>
     </div>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" href="/admin/events?period=upcoming">
     <div class="kpi-icon" style="background:var(--gold-50);color:var(--gold-700)"><i data-lucide="calendar-days"></i></div>
     <div>
       <div class="kpi-num"><?= (int)($stats['upcoming_events'] ?? 0) ?></div>
       <div class="kpi-label">Lịch sắp tới</div>
     </div>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" href="/admin/attendance/stats">
     <div class="kpi-icon" style="background:#ECFDF5;color:#047857"><i data-lucide="check-circle-2"></i></div>
     <div>
       <div class="kpi-num"><?= $stats['attendance_rate'] !== null ? $stats['attendance_rate'] . '%' : '—' ?></div>
       <div class="kpi-label">Chuyên cần trung bình</div>
     </div>
-  </div>
-  <div class="kpi">
+  </a>
+  <a class="kpi" href="/admin/applications?status=pending">
     <div class="kpi-icon" style="background:#FEF3C7;color:#92400E"><i data-lucide="clipboard-list"></i></div>
     <div>
       <div class="kpi-num" style="color:<?= ($stats['pending_apps'] ?? 0) > 0 ? '#C68B2C' : 'var(--slate-900)' ?>"><?= (int)($stats['pending_apps'] ?? 0) ?></div>
       <div class="kpi-label">Đơn chờ duyệt</div>
     </div>
-  </div>
+  </a>
 </div>
 
 <!-- Voice Part Breakdown -->
@@ -253,7 +264,7 @@ $vpMeta = [
             <a href="/admin/events/add" class="btn btn-primary btn-xs" style="margin-top:.75rem"><i data-lucide="plus"></i> Thêm lịch</a>
           </div>
         <?php else: ?>
-          <?php foreach ($upcoming_events as $ev): $dt = new DateTime($ev['starts_at']); ?>
+          <?php foreach ($upcoming_events as $ev): $dt = (new DateTimeImmutable($ev['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh')); ?>
             <div class="ev-row">
               <div class="erd">
                 <div class="d"><?= $dt->format('d') ?></div>

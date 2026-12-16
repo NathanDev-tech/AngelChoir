@@ -200,7 +200,7 @@
       ];
       foreach ($rows as $row):
         [$badgeClass, $stIcon, $stLabel] = $stMap[$row['status']] ?? ['badge-gray', 'help-circle', $row['status']];
-        $dt = new DateTime($row['event_starts_at']);
+        $dt = (new DateTimeImmutable($row['event_starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
       ?>
         <div class="att-row" data-status="<?= htmlspecialchars($row['status']) ?>">
           <div class="att-row-date">

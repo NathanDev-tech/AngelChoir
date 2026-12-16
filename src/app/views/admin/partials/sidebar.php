@@ -5,21 +5,26 @@ $isAllEvents = ($active_menu ?? '') === 'events' && $currentKind === '';
 <aside class="admin-sidebar" id="adminSidebar" role="navigation" aria-label="Điều hướng quản trị">
 
   <a href="/admin/dashboard" class="sidebar-brand">
-    <img src="/assets/logo.png" alt="Ca Đoàn Thiên Thần"
+    <img src="/assets/emblem.webp" alt="Ca Đoàn Thiên Thần"
          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
     <div class="brand-cross-fallback">✝</div>
     <div class="brand-text">
-      <strong>Ca Đoàn</strong>
+      <strong>Ca Đoàn Thiên Thần</strong>
       <span>Ban Điều Hành</span>
     </div>
   </a>
 
+  <div class="sidebar-search">
+    <i data-lucide="search"></i>
+    <input type="search" id="navSearch" aria-label="Tìm mục quản trị" placeholder="Tìm mục quản trị"/>
+  </div>
   <nav class="sidebar-nav">
+    <p id="navEmpty" hidden role="status">Không có mục phù hợp.</p>
 
     <div class="nav-section-label">Tổng quan</div>
     <a href="/admin/dashboard" class="sidebar-link <?= ($active_menu??'')==='dashboard'?'active':'' ?>">
       <span class="sl-icon"><i data-lucide="layout-dashboard"></i></span>
-      <span class="sl-text">Dashboard</span>
+      <span class="sl-text">Bảng điều hành</span>
     </a>
 
     <div class="nav-section-label">Quản lý Ca đoàn</div>

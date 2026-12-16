@@ -1,0 +1,45 @@
+# AngelChoir · Đặc tả nâng cấp trải nghiệm
+
+## Mục tiêu
+
+Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ Bắc Hòa, nghe thử hòa âm và tìm được đường gia nhập. Ca viên tra lịch và thông báo ngay từ đầu trang. Ban Điều Hành đi thẳng từ số liệu tổng quan đến công việc tương ứng.
+
+## Ngôn ngữ thị giác
+
+- Dùng nền giấy ngà, tiêu đề serif, chữ giao diện Be Vietnam Pro, màu đỏ rượu cho thao tác chính và vàng cổ cho điểm nhấn. Giữ huy hiệu ca đoàn trên thanh điều hướng. Trạng thái thành công, lỗi và chưa đọc có nhãn chữ.
+- Tranh bìa minh họa ba thiên thần hát chung một cuốn thánh ca, tạo bằng ImageGen. Giữ khoảng sáng cho chữ bên trái ở màn hình rộng. Trên điện thoại, đặt tranh và lời giới thiệu theo chiều dọc. Cấp phát kích thước ảnh trước khi tải, dùng WebP cho bìa và huy hiệu.
+- Đặt trích đoạn [Singing Angels của Jan van Eyck](https://commons.wikimedia.org/wiki/File:Jan_van_Eyck_-_The_Ghent_Altarpiece_-_Singing_Angels_(detail)_-_WGA07641.jpg) cạnh nội dung về sứ mạng, kèm nguồn tác phẩm.
+- Áp dụng cùng hệ màu, kiểu chữ, tiêu điểm bàn phím, nút và biểu mẫu cho trang ca viên, xác thực và quản trị. Giảm chuyển động khi thiết bị yêu cầu.
+
+## Luồng sử dụng
+
+### Trang chủ và nghe thử
+
+1. Đầu trang dẫn tới lịch, đăng nhập, gia nhập và nghe hòa âm. Đưa lịch sắp tới và thông báo lên trước bài giới thiệu, bổn mạng và phần bốn bè.
+2. Người nghe chủ động phát hoặc dừng đoạn hòa âm tổng hợp. Chọn một trong bốn bè để nghe riêng cùng giai điệu của bè đó. Một lần chỉ phát một đoạn. Khi kết thúc hoặc rời trang, trả nút về trạng thái nghỉ. Thông báo nếu trình duyệt chặn âm thanh.
+3. Số liệu, lịch và thông báo lấy từ hệ thống. Khi chưa có sự kiện, hiển thị lịch định kỳ với nhãn rõ ràng. Phân biệt lỗi tải dữ liệu với danh sách trống.
+
+### Lịch và bảng tin
+
+- Chế độ danh sách phân trang như hiện tại. Chế độ tháng lấy đủ sự kiện của tháng theo giờ Việt Nam, gồm cả những ngày đã qua. Chuyển tháng qua giao thừa, lọc tập hát hoặc phụng vụ và tải lại trang đều giữ đúng tháng cùng loại lịch trong URL.
+- Mở chi tiết từ danh sách hoặc ô lịch, xem phiếu bài hát, in hoặc tải sự kiện iCalendar. Tệp giữ thời điểm bắt đầu, tên, địa điểm, ghi chú và mã định danh ổn định. Giờ nhập từ biểu mẫu quản trị là giờ Việt Nam.
+- Tìm thông báo trên trang đang xem theo tiêu đề hoặc nội dung, bỏ qua dấu tiếng Việt, kết hợp bộ lọc ghim hoặc chưa đọc. Cập nhật số kết quả sau thao tác đánh dấu đã đọc.
+- Hộp thoại chi tiết hỗ trợ Escape, giới hạn tiêu điểm trong hộp và trả tiêu điểm cho nút mở khi đóng.
+
+### Quản trị
+
+- Tổng quan dùng số liệu đang có để dẫn đến quản lý ca viên, lịch, thống kê chuyên cần và đơn chờ duyệt. Cho phép tìm nhanh mục quản trị theo tên tiếng Việt.
+- Thanh bên có thể thu gọn trên máy tính, đóng bằng Escape trên di động. Giữ nguyên quyền truy cập của từng vai trò và các đường dẫn hiện có.
+
+## Nghiệm thu và phát hành
+
+| Tình huống | Kết quả cần đạt |
+| --- | --- |
+| Máy tính và điện thoại | Tiêu đề, tranh, menu và nút đọc được, trang không tràn ngang. Bảng rộng cuộn trong vùng riêng. |
+| Nghe chung, chuyển bè, nhấn dừng | Trạng thái phát nhất quán, âm thanh không chồng lấp. |
+| Tháng 12 sang tháng 1, sự kiện sát nửa đêm | Đúng năm, ngày và giờ Việt Nam. Lịch tháng hiển thị cả sự kiện thứ 31. |
+| Tải lịch có tiếng Việt và ký tự đặc biệt | Tệp .ics hợp lệ, không lệch giờ khi nhập. |
+| Tìm kiếm và bàn phím | Thử từ có dấu, không dấu, kết quả rỗng, đóng hộp thoại và menu bằng Escape. |
+| Kiểm tra bản phát hành | Kiểm tra cú pháp PHP, dựng giao diện với dữ liệu thử, chạy thử trên trình duyệt, xác minh trang chủ, lịch, ảnh và /api/health trên Render. |
+
+Bản nâng cấp dùng cấu trúc dữ liệu hiện tại. Phát hành qua nhánh `main`. Khi cần khôi phục, dùng `git revert` cho commit phát hành và kiểm tra lại Render.

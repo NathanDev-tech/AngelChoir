@@ -107,7 +107,7 @@
       <p>Hãy để lại thông tin để Ban Điều Hành liên hệ, sắp xếp buổi gặp gỡ làm quen và phân bè phù hợp với chất giọng của bạn.</p>
     </div>
     <div>
-      <img src="/assets/images/choir-voices.svg?v=20261209" alt="Thánh ca Ca Đoàn Thiên Thần"/>
+      <img src="/assets/images/angel-choir.webp" style="aspect-ratio:1.65;object-fit:cover;object-position:right" alt="Ba thiên thần hát thánh ca"/>
     </div>
   </div>
 

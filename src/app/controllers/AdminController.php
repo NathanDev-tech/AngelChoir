@@ -326,6 +326,16 @@ class AdminController extends BaseController
         $this->renderView('admin', 'events', $title, 'events');
     }
 
+    private function eventFormData(): array
+    {
+        $data = $_POST;
+        // datetime-local carries wall time without an offset.
+        if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/D', $data['starts_at'] ?? '')) {
+            $data['starts_at'] .= '+07:00';
+        }
+        return $data;
+    }
+
     public function eventAdd(): void
     {
         $this->checkAdminAuth();
@@ -333,7 +343,7 @@ class AdminController extends BaseController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
-                $id = $this->eventModel->create($_POST);
+                $id = $this->eventModel->create($this->eventFormData());
                 $this->redirect('/admin/events/' . $id . '?saved=1');
             } catch (\InvalidArgumentException $e) {
                 $error = $e->getMessage();
@@ -364,7 +374,7 @@ class AdminController extends BaseController
                 $this->redirect('/admin/events/' . $id . '?saved=1');
             }
             try {
-                $this->eventModel->update($id, $_POST);
+                $this->eventModel->update($id, $this->eventFormData());
                 $this->redirect('/admin/events/' . $id . '?saved=1');
             } catch (\InvalidArgumentException $e) {
                 $error = $e->getMessage();

@@ -1,53 +1,39 @@
-/* ═══════════════════════════════════════════════════════════════
-   CA ĐOÀN THIÊN THẦN — MODERN SACRED CHOIR DESIGN SYSTEM
-   Contemporary Ecclesiastical Design
-   Palette:
-     Deep Navy:      #17283F
-     Champagne Gold: #C6A66A
-     Warm Ivory:     #F6F2E9
-     Pure White:     #FFFFFF
-     Soft Gray:      #E9E7E1
-     Text Dark:      #252B34
-   Typography: Cormorant Garamond (Display) + Be Vietnam Pro (UI/Body)
-   ═══════════════════════════════════════════════════════════════ */
-
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
-
+/* AngelChoir · giấy ngà, mực đỏ rượu và vàng cổ */
 :root {
   /* Brand & Surface Tokens */
-  --navy-950: #0E1A2B;
-  --navy-900: #17283F;
-  --navy-800: #1F3553;
-  --navy-700: #2A466B;
-  --navy-600: #375985;
-  --navy-200: #C9D5E3;
-  --navy-100: #E4EAF2;
-  --navy-50:  #F2F5F9;
+  --navy-950: #32151e;
+  --navy-900: #601f30;
+  --navy-800: #7c2d41;
+  --navy-700: #923d50;
+  --navy-600: #a65262;
+  --navy-200: #e8c6cb;
+  --navy-100: #f4e1e3;
+  --navy-50: #fcf3f3;
 
-  --gold-700: #9C7E46;
-  --gold-600: #B29155;
-  --gold-500: #C6A66A;
-  --gold-400: #D6BC89;
-  --gold-200: #EAE0CA;
-  --gold-100: #F5EFE2;
-  --gold-50:  #FBF8F2;
+  --gold-700: #82591e;
+  --gold-600: #a5762e;
+  --gold-500: #deb168;
+  --gold-400: #f1cf8d;
+  --gold-200: #ebd6ad;
+  --gold-100: #fbf0da;
+  --gold-50: #fff8e9;
 
-  --ivory-50:  #FAF8F3;
-  --ivory-100: #F6F2E9;
-  --ivory-200: #E9E7E1;
+  --ivory-50: #fdf9f3;
+  --ivory-100: #faf6ef;
+  --ivory-200: #e9dfd1;
 
-  --text-dark:  #252B34;
-  --text-muted: #5C6470;
-  --text-soft:  #828995;
+  --text-dark: #372925;
+  --text-muted: #6c5c53;
+  --text-soft: #79695e;
 
   /* Compatibility aliases */
   --slate-950: #0E1A2B;
-  --slate-900: #17283F;
-  --slate-800: #252B34;
+  --slate-900: #37262a;
+  --slate-800: #473436;
   --slate-700: #363E4A;
   --slate-600: #4B5360;
-  --slate-500: #5C6470;
-  --slate-400: #828995;
+  --slate-500: #685b57;
+  --slate-400: #79695e;
   --slate-300: #C7C4BC;
   --slate-200: #E9E7E1;
   --slate-100: #F2EFE7;
@@ -80,13 +66,13 @@
   --radius-full: 9999px;
 
   /* Subtle Architectural Shadows */
-  --shadow-xs: 0 1px 2px rgba(23, 40, 63, .04);
-  --shadow-sm: 0 2px 6px rgba(23, 40, 63, .05);
-  --shadow:    0 6px 16px -4px rgba(23, 40, 63, .07);
-  --shadow-md: 0 12px 28px -8px rgba(23, 40, 63, .10);
-  --shadow-lg: 0 24px 48px -12px rgba(14, 26, 43, .16);
+  --shadow-xs: 0 1px 2px rgba(70, 34, 26, .04);
+  --shadow-sm: 0 2px 6px rgba(70, 34, 26, .05);
+  --shadow:    0 6px 16px -4px rgba(70, 34, 26, .07);
+  --shadow-md: 0 12px 28px -8px rgba(70, 34, 26, .10);
+  --shadow-lg: 0 24px 48px -12px rgba(44, 16, 18, .16);
   --shadow-gold: 0 0 0 3px rgba(198, 166, 106, .28);
-  --shadow-navy: 0 0 0 3px rgba(23, 40, 63, .16);
+  --shadow-navy: 0 0 0 3px rgba(70, 34, 26, .16);
 
   /* Motion */
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -98,6 +84,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -186,7 +173,7 @@ ul, ol { list-style: none; }
 
 .btn-gold {
   background: var(--gold-500);
-  color: #17283F;
+  color: var(--navy-950);
   border-color: var(--gold-500);
 }
 .btn-gold:hover {
@@ -364,7 +351,7 @@ ul, ol { list-style: none; }
 .form-control::placeholder { color: var(--text-soft); }
 .form-control:focus {
   border-color: var(--navy-900);
-  box-shadow: 0 0 0 3px rgba(23, 40, 63, .08);
+  box-shadow: 0 0 0 3px rgba(70, 34, 26, .08);
 }
 .form-control:disabled { background: var(--ivory-50); color: var(--text-muted); cursor: not-allowed; }
 textarea.form-control { resize: vertical; min-height: 110px; }
@@ -513,7 +500,7 @@ select.form-control {
 
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(14, 26, 43, .62);
+  background: rgba(44, 16, 18, .62);
   backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex; align-items: center; justify-content: center;
@@ -576,3 +563,44 @@ select.form-control {
 .text-muted   { color: var(--text-muted); }
 .text-danger  { color: var(--danger-600); }
 .text-success { color: var(--success-600); }
+
+/* Bàn phím, hộp thoại và bố cục màn hình hẹp */
+.skip-link { position: fixed; top: -6rem; left: 1rem; background: white; padding: 1rem; z-index: 1200; }
+.skip-link:focus { top: 1rem; }
+:is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #bb7a2c; outline-offset: 3px;
+}
+dialog.modal-overlay {
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; color: inherit;
+}
+dialog.modal-overlay:not([open]) { display: none; }
+body:has(dialog[open]) { overflow: hidden; }
+.modal-footer { flex-wrap: wrap; }
+.modal-box, .card, .ann-card, .event-card { overflow-wrap: anywhere; }
+.modal-close { flex-shrink: 0; }
+.site-main .page-hero-bg, .site-main .auth-aside-art { object-position: 83% 32%; opacity: .24; }
+.site-main .page-hero, .site-main .auth-aside, .site-main .join-banner {
+  background: linear-gradient(115deg, var(--navy-950), var(--navy-800));
+}
+.site-main .page-hero-title, .site-main .auth-panel h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.site-main :is(.inbox-header, .att-header, .myapp-header) h1 { flex-wrap: wrap; line-height: 1.2; }
+.site-main .auth-aside { overflow: hidden; }
+.site-main .auth-aside-art { opacity: .16; }
+.site-main .auth-panel .form-control { min-height: 46px; }
+.site-main .auth-panel .btn-primary { min-height: 48px; }
+.site-main .ann-card.pinned { background: linear-gradient(100deg, #fff8eb, white 78%); }
+.site-main .ann-card-title, .site-main .ev-main h3 { font-size: 1.55rem; }
+@media (max-width: 640px) {
+  .modal-footer, .modal-header, .modal-body { padding: 1rem; }
+  .modal-footer .btn { padding-inline: .7rem; }
+  .card-header { flex-wrap: wrap; gap: .65rem; }
+  .site-main .form-control { max-width: 100%; font-size: 1rem; }
+  .site-main .auth-panel { min-width: 0; }
+  .site-main .filter-controls { min-width: 0; }
+  .site-main .kind-pills { gap: .25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

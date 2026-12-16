@@ -36,8 +36,8 @@
             <input class="form-control" name="title" required maxlength="160" value="<?= htmlspecialchars($event['title'] ?? '') ?>" placeholder="Lễ Chúa Nhật IV Mùa Chay…"/>
           </div>
           <div class="form-group">
-            <label class="form-label">Thời gian bắt đầu <span class="required">*</span></label>
-            <input class="form-control" type="datetime-local" name="starts_at" required value="<?= $isEdit ? date('Y-m-d\TH:i', strtotime($event['starts_at'])) : '' ?>"/>
+            <label class="form-label">Thời gian bắt đầu (giờ Việt Nam) <span class="required">*</span></label>
+            <input class="form-control" type="datetime-local" name="starts_at" required value="<?= $isEdit ? (new DateTimeImmutable($event['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('Y-m-d\TH:i') : '' ?>"/>
           </div>
           <div class="form-group">
             <label class="form-label">Địa điểm</label>

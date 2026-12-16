@@ -68,7 +68,7 @@ $vnDays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
       </thead>
       <tbody>
       <?php foreach ($events as $ev):
-        $dt = new DateTime($ev['starts_at']);
+        $dt = (new DateTimeImmutable($ev['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
         $vnDay = $vnDays[(int)$dt->format('w')];
         $songs = ['entrance','psalm','alleluia','offertory','communion','recessional'];
         $filled = count(array_filter($songs, fn($s) => !empty($ev[$s])));

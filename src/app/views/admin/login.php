@@ -4,11 +4,12 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Đăng nhập Quản trị — Ca Đoàn Thiên Thần</title>
+  <link rel="icon" href="/assets/emblem.webp"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261209"/>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261216"/>
   <style>
     body {
       min-height: 100vh;
@@ -22,7 +23,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: .65;
+      opacity: .22;
+      object-position: 77% center;
       pointer-events: none;
     }
     .login-split {
@@ -67,11 +69,11 @@
       line-height: 1.15;
       margin-bottom: .5rem;
     }
-    .login-brand .sub { font-size: .88rem; color: rgba(255, 255, 255, .58); line-height: 1.6; }
+    .login-brand .sub { font-size: .88rem; color: rgba(255, 255, 255, .85); line-height: 1.6; }
     .login-brand .sub strong { color: var(--gold-400); display: block; margin-top: .35rem; font-weight: 600; }
     .brand-divider { width: 52px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-400), transparent); margin: 1.5rem auto; }
     .brand-features { display: flex; flex-direction: column; gap: .65rem; text-align: left; width: 100%; max-width: 290px; }
-    .brand-feature { display: flex; align-items: center; gap: .75rem; font-size: .84rem; color: rgba(255, 255, 255, .74); }
+    .brand-feature { display: flex; align-items: center; gap: .75rem; font-size: .84rem; color: rgba(255, 255, 255, .92); }
     .brand-feature .feat-icon {
       width: 34px; height: 34px;
       border-radius: var(--radius);
@@ -119,15 +121,16 @@
 
     @media (max-width: 820px) {
       .login-brand { display: none; }
+      .login-box { max-width: 430px; padding: 1.7rem 1.25rem; }
       .login-form-panel { width: 100%; padding: 1.25rem; }
     }
   </style>
 </head>
 <body>
-<img src="/assets/images/hero-sanctuary.svg?v=20261209" alt="" class="login-bg-art" aria-hidden="true"/>
+<img src="/assets/images/angel-choir.webp" alt="" class="login-bg-art" aria-hidden="true"/>
 <div class="login-split">
   <div class="login-brand">
-    <img src="/assets/logo.png" alt="Ca Đoàn Thiên Thần"
+    <img src="/assets/emblem.webp" alt="Ca Đoàn Thiên Thần"
          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
     <div class="cross-fallback">✝</div>
     <h1>Ca Đoàn Thiên Thần</h1>

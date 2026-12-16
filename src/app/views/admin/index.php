@@ -4,11 +4,12 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title><?= htmlspecialchars($page_title ?? 'Admin') ?> — Ban Điều Hành Ca Đoàn</title>
+  <link rel="icon" href="/assets/emblem.webp"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/assets/design-system.css?v=20261209"/>
+  <link rel="stylesheet" href="/assets/design-system.css?v=20261216"/>
   <style>
     /* ══════════════════════════════════════════════════════
        ADMIN SHELL — MODERN SACRED CHOIR
@@ -397,7 +398,29 @@
       .page-content { padding: 1rem; }
       .page-header { flex-direction: column; }
     }
+    .admin-sidebar { background: linear-gradient(165deg, #5c1e2d, #38131d); height: 100dvh; }
+    .sidebar-search input { font-size: 1rem; }
+    .admin-sidebar .nav-section-label { color: #e2bfae; }
+    .admin-sidebar .sidebar-link { color: #ffefe5; }
+    .admin-sidebar .sidebar-link.active { color: #ffdda4; background: #ffffff18; }
+    .admin-sidebar.collapsed .sidebar-search, .sidebar-link[hidden] { display: none; }
+    .sidebar-search {
+      display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem;
+      margin: 1rem .9rem 0; border: 1px solid #ffffff38; background: #ffffff0c;
+      border-radius: var(--radius); color: #f1cf8d;
+    }
+    .sidebar-search svg { width: 16px; height: 16px; }
+    .sidebar-search input { flex: 1; min-width: 0; background: none; color: white; border: 0; }
+    .sidebar-search input::placeholder { color: #f1d9cf; }
+    #navEmpty { color: #fff; padding: 1rem; font-size: .83rem; }
+    .page-content, .admin-main { min-width: 0; }
+    .topbar-breadcrumb { min-width: 0; }
+    @media (max-width: 740px) {
+      .admin-topbar .topbar-breadcrumb { display: none; }
+      .admin-topbar { padding-inline: 1rem; }
+    }
   </style>
+  <script src="/assets/search.js?v=20261216"></script>
 </head>
 <body>
 <div class="admin-shell">
@@ -423,7 +446,7 @@
 <div id="toast"></div>
 
 <script>
-lucide.createIcons();
+window.lucide?.createIcons();
 
 const sidebar  = document.getElementById('adminSidebar');
 const main     = document.getElementById('adminMain');
@@ -432,9 +455,47 @@ const icon     = document.getElementById('toggleIcon');
 const overlay  = document.getElementById('sidebarOverlay');
 const isMobile = () => window.innerWidth <= 1024;
 
+const navSearch = document.getElementById('navSearch');
+const navLinks = sidebar.querySelectorAll('.sidebar-link');
+for (const link of navLinks) {
+  link.title = link.querySelector('.sl-text').textContent;
+  link.setAttribute('aria-label', link.title);
+}
+function filterNavigation() {
+  const term = searchKey(navSearch.value);
+  let visible = 0;
+  for (const link of navLinks) {
+    link.hidden = !searchKey(link.title).includes(term);
+    if (!link.hidden) visible++;
+  }
+  for (const label of sidebar.querySelectorAll('.nav-section-label')) label.hidden = !!term;
+  document.getElementById('navEmpty').hidden = visible > 0;
+}
+navSearch.addEventListener('input', filterNavigation);
+navSearch.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sidebar.querySelector('.sidebar-link:not([hidden])')?.click();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (navSearch.value) {
+    navSearch.value = '';
+    filterNavigation();
+  } else if (isMobile() && !collapsed) {
+    collapsed = true;
+    applySidebar();
+    document.getElementById('sidebarToggle').focus();
+  }
+});
+
 let collapsed = isMobile() ? true : (localStorage.getItem('sidebarCollapsed') === 'true');
 
 function applySidebar() {
+  sidebar.inert = isMobile() && collapsed;
+  document.getElementById('sidebarToggle').setAttribute('aria-expanded', String(!collapsed));
+  if (collapsed && navSearch.value) {
+    navSearch.value = '';
+    filterNavigation();
+  }
   if (isMobile()) {
     sidebar.classList.remove('collapsed');
     sidebar.classList.toggle('mobile-open', !collapsed);
@@ -448,7 +509,7 @@ function applySidebar() {
   }
   if (icon) {
     icon.setAttribute('data-lucide', collapsed ? 'panel-left-open' : 'panel-left-close');
-    lucide.createIcons();
+    window.lucide?.createIcons();
   }
 }
 
@@ -456,12 +517,13 @@ document.getElementById('sidebarToggle')?.addEventListener('click', () => {
   collapsed = !collapsed;
   if (!isMobile()) localStorage.setItem('sidebarCollapsed', collapsed);
   applySidebar();
+  if (isMobile() && !collapsed) navSearch.focus();
 });
 overlay?.addEventListener('click', () => {
   collapsed = true;
   applySidebar();
 });
-window.addEventListener('resize', () => {
+window.matchMedia('(max-width: 1024px)').addEventListener('change', () => {
   if (isMobile()) {
     collapsed = true;
   } else {
@@ -480,7 +542,7 @@ window.showToast = function(message, type = 'success') {
   item.innerHTML = `<i data-lucide="${iconName}"></i><span></span>`;
   item.querySelector('span').textContent = message;
   container.appendChild(item);
-  lucide.createIcons();
+  window.lucide?.createIcons();
   setTimeout(() => {
     item.style.opacity = '0';
     item.style.transform = 'translateY(10px)';
