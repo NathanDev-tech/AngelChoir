@@ -40,7 +40,7 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 - Tạo tự động từ đầu ngày hiện tại đến hết Chủ Nhật của tuần thứ ba sau tuần hiện tại. Mở **Lịch → Lịch tuần** để nhập bài hát, chỉnh sửa và điểm danh ngay. Với tuần xa hơn, có thể dùng **Tạo trước**. Để hủy một buổi, xóa buổi đó. Muốn phục hồi, vào lịch đã xóa.
 - Máy chủ chạy `php /var/www/html/bin/sync-weekly.php` khi khởi động và sau mỗi 24 giờ, thử lại sau 5 phút nếu lỗi. Khi mở tổng quan, danh sách buổi hoặc lịch tuần, hệ thống kiểm tra bổ sung một lần mỗi tuần trong phiên quản trị. Hệ thống không tự thêm buổi vào ngày đã qua.
 - Mỗi buổi tự tạo dùng UUID ổn định theo loại và ngày dự kiến. Giữ nguyên buổi đã nhập, phiếu bài hát, điểm danh, thay đổi giờ và trạng thái đã xóa. Có thể thêm buổi khác cùng ngày bằng biểu mẫu tạo lẻ.
-- Trang đăng nhập quản trị hiển thị tranh ca đoàn bên cạnh biểu mẫu trên máy tính và phía trên biểu mẫu trên điện thoại. Hỗ trợ tự điền email và mật khẩu, nút hiện mật khẩu, báo lỗi ngay tại biểu mẫu.
+- Trang đăng nhập quản trị đặt biểu mẫu ở giữa màn hình trên nền tranh thiên thần. Màn hình dọc ưu tiên vùng ánh sáng giữa tranh. Điện thoại xoay ngang thu gọn phần đầu và cho phép cuộn khi mở bàn phím. Hỗ trợ tự điền email và mật khẩu, nút hiện mật khẩu, báo lỗi ngay tại biểu mẫu.
 - Điểm danh theo bè, tên hoặc trạng thái. Chọn cả nhóm chỉ áp dụng cho kết quả đang hiển thị. Có thể hoàn tác trước khi lưu. Thống kê theo tháng chỉ tính bản ghi đã lưu cho các buổi chưa xóa.
 
 ## Nghiệm thu và phát hành

@@ -1,77 +1,81 @@
 * { box-sizing: border-box; }
 :root {
   color-scheme: light;
-  --wine: #641d32;
-  --ink: #3b2024;
-  --gold: #f7d59a;
-  --serif: "Cormorant Garamond", Georgia, serif;
+  --wine: #651d32;
+  --ink: #3b2328;
+  --gold: #b28547;
 }
 body {
   margin: 0;
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(450px, 1fr);
-  color: var(--ink);
-  background: #fffaf4;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+           max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   font: 400 1rem/1.5 "Be Vietnam Pro", system-ui, sans-serif;
-}
-p, h1 { margin: 0; }
-.art {
-  display: grid;
-  align-items: end;
-  position: relative;
+  color: var(--ink);
+  background: #543341;
   isolation: isolate;
-  background: #511d2b;
-  color: #fffaf1;
-  text-align: center;
 }
-.art img, .art::before, .art::after {
-  position: absolute;
-  inset: 0;
+body::before {
+  content: "";
   z-index: -1;
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #3d18230a, #35132126 57%, #260f21a6),
+    url("/assets/images/choir-sky.webp") center / cover no-repeat;
 }
-.art img { width: 100%; height: 100%; object-fit: cover; object-position: 77% center; }
-.art::before {
-  content: "";
-  z-index: 0;
-  background: linear-gradient(180deg, transparent 34%, #43131a30 53%, #421123e6 88%, #360e1a);
+main {
+  position: relative;
+  width: min(100%, 30rem);
+  padding: 2.6rem 3rem 1.65rem;
+  text-align: center;
+  background: linear-gradient(165deg, #fffdf8fa, #fffaf2f7);
+  border: 1px solid #fff9e9;
+  border-radius: 1.75rem;
+  box-shadow: 0 25px 85px #230c204d, 0 4px 16px #31151e26;
 }
-.art::after {
+main::before {
   content: "";
-  z-index: 0;
-  inset: 1.25rem;
-  border: 1px solid #ffdfab94;
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #bd955569;
+  border-radius: 1.35rem;
   pointer-events: none;
 }
-.identity { position: relative; padding: 3rem 2rem clamp(4rem, 10vh, 8rem); }
-.identity p { font: 700 clamp(2.25rem, 4.3vw, 5.5rem)/1.12 var(--serif); text-shadow: 0 2px 18px #38192075; }
-.identity span { display: block; font-size: clamp(.82rem, 1.13vw, 1.2rem); margin-top: .85rem; }
-.identity b { color: var(--gold); margin-inline: .4rem; }
-.ornament { color: var(--gold); margin-bottom: .7rem; display: flex; align-items: center; justify-content: center; gap: .8rem; }
-.ornament::before, .ornament::after { content: ""; height: 1px; width: 4rem; background: currentColor; opacity: .75; }
-main { padding: 5rem 2rem; display: grid; place-items: center; position: relative; }
-.back {
-  display: inline-flex;
-  position: absolute;
-  top: 1.25rem;
-  left: 2rem;
-  align-items: center;
-  min-height: 44px;
-  gap: .45rem;
-  color: var(--wine);
-  text-decoration: none;
-  font-size: .875rem;
-  font-weight: 500;
+p, h1 { margin: 0; }
+.crest { display: flex; align-items: center; justify-content: center; gap: .85rem; }
+.crest img {
+  border: 1px solid #cba262;
+  border-radius: 50%;
+  padding: 3px;
+  background: white;
+  box-shadow: 0 0 0 4px #fff9ec, 0 0 0 5px #cfaf727d, 0 5px 16px #45242d1f;
 }
-.back:hover { text-decoration: underline; }
-section { text-align: center; width: min(100%, 400px); min-width: 0; }
-.emblem { border: 1px solid #d5ad69; border-radius: 50%; padding: 4px; background: white; box-shadow: 0 4px 20px #53182713; }
-h1 { font: 700 clamp(2rem, 3.3vw, 3.1rem)/1.12 var(--serif); color: #51192b; margin: 1rem 0 .55rem; }
-.intro { font-size: .94rem; color: #765f5a; }
+.crest .flourish { width: 24%; height: auto; color: var(--gold); stroke-width: 1.2; }
+.flourish:last-child { transform: scaleX(-1); }
+.choir {
+  margin-top: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-weight: 600;
+  font-size: .75rem;
+  color: #875a25;
+}
+h1 {
+  font: 700 clamp(1.8rem, 8.45vw, 2.68rem)/1.14 "Cormorant Garamond", Georgia, serif;
+  color: #50172a;
+  margin: .65rem 0 .5rem;
+  text-wrap: balance;
+}
+.parish { color: #76615d; font-size: .875rem; }
+.parish span { margin-inline: .25rem; color: var(--gold); }
 .error { padding: .75rem; margin: 1.25rem 0 0; background: #ffe9e3; color: #8d1d29; border-radius: .6rem; font-size: .9rem; }
-form { margin-top: 2rem; text-align: left; }
-label { display: block; font-size: .9rem; font-weight: 600; margin: 1.35rem 0 .5rem; }
+form { margin-top: 1.85rem; text-align: left; }
+label { display: block; font-size: .9rem; font-weight: 600; margin: 1.2rem 0 .5rem; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .field { position: relative; color: #85675d; }
 .field > svg { position: absolute; left: 1rem; top: calc(50% - 10px); pointer-events: none; }
@@ -94,7 +98,7 @@ button { cursor: pointer; background: none; border: none; border-radius: .8rem; 
 #eyeBtn svg { vertical-align: middle; }
 #eyeBtn[aria-pressed="false"] .slash { display: none; }
 .submit {
-  margin-top: 1.85rem;
+  margin-top: 1.65rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,28 +111,49 @@ button { cursor: pointer; background: none; border: none; border-radius: .8rem; 
   box-shadow: 0 6px 16px #53162721;
 }
 .submit:hover { background: #501427; }
-@media (max-width: 820px) {
-  body { display: block; }
-  .art { height: clamp(158px, 27svh, 260px); }
-  .art img { object-position: 75% 34%; }
-  .art::after, .ornament, .emblem { display: none; }
-  .art::before { background: linear-gradient(180deg, #3e0d1610 18%, #3e0d16af 71%, #39101c); }
-  .identity { padding: 0 .5rem 1.6rem; }
-  .identity p { font-size: clamp(1.8rem, 8vw, 2.7rem); }
-  .identity span { margin-top: .3rem; font-size: clamp(.72rem, 3vw, .9rem); }
-  main { position: static; padding: clamp(1.6rem, 5svh, 3rem) clamp(1.15rem, 6vw, 2rem) max(2rem, env(safe-area-inset-bottom)); }
-  .back { top: max(.6rem, env(safe-area-inset-top)); left: .75rem; background: #fffcf4f2; border-radius: 2rem; padding-inline: .85rem; font-size: .8rem; }
-  h1 { margin-top: 0; font-size: clamp(1.95rem, 8vw, 2.4rem); }
-  .intro { font-size: .87rem; }
-  form { margin-top: 1.5rem; }
-  label { margin-top: 1rem; }
-  .submit { margin-top: 1.5rem; }
+.field:focus-within > svg { color: var(--wine); }
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin-top: .95rem;
+  color: var(--wine);
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 500;
 }
-@media (max-width: 820px) and (max-height: 680px) {
-  .art { height: 135px; }
-  .identity { padding-bottom: .7rem; }
-  .identity span { display: none; }
-  main { padding-top: 1.2rem; }
-  form { margin-top: .9rem; }
+.back svg { width: 17px; }
+.back:hover { text-decoration: underline; }
+@media (max-width: 540px) {
+  main { padding: 2.1rem clamp(1.4rem, 6.8vw, 2.25rem) 1.25rem; border-radius: 1.45rem; }
+  main::before { inset: 5px; border-radius: 1.15rem; }
+  .crest img { width: 68px; height: 68px; }
+  .choir { font-size: .68rem; letter-spacing: .15em; }
+  .parish { font-size: clamp(.69rem, 3.2vw, .84rem); }
+  .parish span { margin-inline: .1rem; }
+  .submit { margin-top: 1.4rem; }
+}
+@media (max-height: 705px) {
+  body { padding-block: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-bottom)); }
+  main { padding-block: 1.45rem .75rem; }
+  .crest img { width: 58px; height: 58px; }
+  .choir { margin-top: 1rem; }
+  h1 { margin: .3rem 0; }
+  form { margin-top: 1rem; }
+  label { margin: .9rem 0 .35rem; }
   input, .submit { height: 48px; min-height: 48px; }
+  .submit { margin-top: 1.1rem; }
+  .back { margin-top: .5rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main { width: min(100%, 26rem); padding: 1.2rem 2rem .6rem; }
+  .crest, .parish { display: none; }
+  .choir { margin-top: 0; font-size: .65rem; }
+  h1 { font-size: 2rem; }
+  form { margin-top: .65rem; }
+  label { margin: .55rem 0 .25rem; font-size: .84rem; }
+  .submit { margin-top: .9rem; }
+  .back { margin-top: .2rem; }
 }
