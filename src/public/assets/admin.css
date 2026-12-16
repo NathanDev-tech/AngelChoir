@@ -56,7 +56,14 @@
 .song-plan .badge { margin-left: .45rem; }
 .song-plan dl { display: grid; grid-template-columns: minmax(80px, 26%) 1fr; gap: .6rem; margin: 1rem 0; }
 .song-plan dd { font-weight: 600; color: var(--text-dark); }
-.week-plan { max-width: 850px; overflow: hidden; }
+#songPlanCard { scroll-margin-top: 85px; }
+.week-title { flex: 1; min-width: 0; font-weight: 600; }
+.week-title small { font-weight: 500; margin-bottom: .2rem; }
+.week-title a:hover { text-decoration: underline; }
+.week-row.is-today { background: #fff7e7; box-shadow: inset 4px 0 var(--gold-500); }
+.week-row.is-today small { font-weight: 700; color: var(--navy-800); }
+.advance-plan { margin-top: 1rem; }
+.week-plan { max-width: 960px; overflow: hidden; }
 .week-row, .week-options, .week-switch { padding: .7rem 1.25rem; justify-content: space-between; }
 .week-switch { color: #fff; background: linear-gradient(115deg, var(--navy-950), var(--navy-800)); }
 .week-switch .btn { width: 44px; padding: 0; }
@@ -195,8 +202,7 @@ body:has(.save-strip, .bulk-floating-bar) #toast { bottom: calc(var(--dock-heigh
   .rollcall .tool-row:last-child #resetFilters { min-height: 36px; padding: .4rem .75rem; }
   .rollcall .tool-row:last-child .form-control { width: 100%; }
   .week-row .btn { font-size: .75rem; }
-  .week-row:has(.btn) label { flex-basis: 55%; }
-  .week-row:has(.btn) input { display: none; }
+  .week-row .agenda-actions { flex-basis: 100%; }
   .week-row:has(.btn) .btn { padding-inline: .6rem; }
   .tool-row .btn { padding-inline: .85rem; font-size: .83rem; }
   .event-tabs { width: 100%; }

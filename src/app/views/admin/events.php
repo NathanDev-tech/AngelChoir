@@ -17,7 +17,7 @@ $listUrl = static function (array $changes) use ($kind, $period, $month, $archiv
   </div>
   <div class="page-header-actions">
     <?php if (!$archived): ?>
-      <a href="/admin/events/week" class="btn btn-primary"><i data-lucide="calendar-plus"></i> Lập lịch tuần</a>
+      <a href="/admin/events/week" class="btn btn-primary"><i data-lucide="calendar-days"></i> Lịch tuần</a>
       <a href="/admin/events/add?kind=<?= urlencode($kind) ?>" class="btn btn-outline"><i data-lucide="plus"></i> Thêm buổi</a>
     <?php else: ?>
       <a href="/admin/events" class="btn btn-outline"><i data-lucide="arrow-left"></i> Lịch đang dùng</a>
@@ -92,6 +92,9 @@ $listUrl = static function (array $changes) use ($kind, $period, $month, $archiv
               <dt><?= $label ?></dt><dd><?= htmlspecialchars($ev[$key] ?: 'Chưa chọn') ?></dd>
             <?php endforeach; ?>
           </dl>
+          <?php if (!$archived): ?>
+            <a href="/admin/events/<?= $ev['id'] ?>#songPlanCard" class="btn btn-outline"><i data-lucide="music"></i> Nhập bài hát</a>
+          <?php endif; ?>
           <button class="btn btn-outline" type="button" onclick="copyPlan(this)"><i data-lucide="copy"></i> Sao chép phiếu</button>
         </details>
       <?php endif; ?>

@@ -37,7 +37,10 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 - Tìm hồ sơ bằng tên có dấu hoặc không dấu, số điện thoại, lớp và số thứ tự. Có thể phân bè cho nhiều ca viên và giữ nội dung đã nhập khi biểu mẫu báo lỗi.
 - Hát lễ lúc **17:30 từ Thứ Hai đến Thứ Sáu**. Tập hát lúc **19:30 vào Thứ Năm và Thứ Bảy**. Mọi ngày giờ tính theo múi giờ Việt Nam.
 - Trang chủ và danh sách sắp tới lấy thêm lịch định kỳ trong 7 ngày tới. Lịch tháng bổ sung các buổi định kỳ chưa diễn ra trong tháng đang xem. Một buổi đã nhập cùng loại và ngày được ưu tiên, kể cả khi giờ thay đổi. Xóa buổi đã đăng sẽ ẩn cả giờ định kỳ tương ứng.
-- Vào **Lịch → Lập lịch tuần**, chọn các buổi rồi đăng để mở điểm danh và cập nhật phiếu bài hát. Bỏ chọn chỉ có nghĩa là chưa đăng. Muốn hủy một buổi định kỳ, đăng rồi xóa buổi đó. Có thể tạo thêm buổi khác trong cùng ngày bằng biểu mẫu tạo lẻ.
+- Tạo tự động từ đầu ngày hiện tại đến hết Chủ Nhật của tuần thứ ba sau tuần hiện tại. Mở **Lịch → Lịch tuần** để nhập bài hát, chỉnh sửa và điểm danh ngay. Với tuần xa hơn, có thể dùng **Tạo trước**. Để hủy một buổi, xóa buổi đó. Muốn phục hồi, vào lịch đã xóa.
+- Máy chủ chạy `php /var/www/html/bin/sync-weekly.php` khi khởi động và sau mỗi 24 giờ, thử lại sau 5 phút nếu lỗi. Khi mở tổng quan, danh sách buổi hoặc lịch tuần, hệ thống kiểm tra bổ sung một lần mỗi tuần trong phiên quản trị. Hệ thống không tự thêm buổi vào ngày đã qua.
+- Mỗi buổi tự tạo dùng UUID ổn định theo loại và ngày dự kiến. Giữ nguyên buổi đã nhập, phiếu bài hát, điểm danh, thay đổi giờ và trạng thái đã xóa. Có thể thêm buổi khác cùng ngày bằng biểu mẫu tạo lẻ.
+- Trang đăng nhập quản trị hiển thị tranh ca đoàn bên cạnh biểu mẫu trên máy tính và phía trên biểu mẫu trên điện thoại. Hỗ trợ tự điền email và mật khẩu, nút hiện mật khẩu, báo lỗi ngay tại biểu mẫu.
 - Điểm danh theo bè, tên hoặc trạng thái. Chọn cả nhóm chỉ áp dụng cho kết quả đang hiển thị. Có thể hoàn tác trước khi lưu. Thống kê theo tháng chỉ tính bản ghi đã lưu cho các buổi chưa xóa.
 
 ## Nghiệm thu và phát hành
@@ -49,7 +52,7 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 | Tháng 12 sang tháng 1, sự kiện sát nửa đêm | Đúng năm, ngày và giờ Việt Nam. Lịch tháng hiển thị cả sự kiện thứ 31. |
 | Tải lịch có tiếng Việt và ký tự đặc biệt | Tệp .ics hợp lệ, không lệch giờ khi nhập. |
 | Tìm kiếm và bàn phím | Thử từ có dấu, không dấu, kết quả rỗng, đóng hộp thoại và menu bằng Escape. |
-| Hai quản trị viên cùng đăng lịch tuần | Mỗi khung giờ chỉ được thêm một lần. Thứ Năm có cả lễ và tập hát. |
+| Máy chủ và trang quản trị cùng tạo lịch tuần | Mỗi khung giờ chỉ được thêm một lần. Thứ Năm có cả lễ và tập hát. |
 | Gửi lại yêu cầu lưu điểm danh | Không tăng phiên bản hai lần. Nếu thiết bị khác đã thay đổi dữ liệu, báo xung đột và giữ nguyên dữ liệu trên máy chủ. |
 | Kiểm tra bản phát hành | Kiểm tra cú pháp PHP, dựng giao diện với dữ liệu thử, chạy thử trên trình duyệt, xác minh trang chủ, lịch, ảnh và /api/health trên Render. |
 

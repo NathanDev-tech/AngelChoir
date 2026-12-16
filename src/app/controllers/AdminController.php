@@ -53,9 +53,24 @@ class AdminController extends BaseController
     // ══════════════════════════════════════════════════════════════
     // DASHBOARD
     // ══════════════════════════════════════════════════════════════
+    /** Catch up after downtime, once per admin session and ISO week. */
+    private function ensureWeeklySchedule(): void
+    {
+        $week = WeeklySchedule::monday('')->format('Y-m-d');
+        if (($_SESSION['schedule_week'] ?? '') === $week) return;
+        try {
+            $this->eventModel->syncWeeklySchedule();
+            $_SESSION['schedule_week'] = $week;
+        } catch (Throwable $e) {
+            error_log('[schedule] Admin sync failed, code ' . $e->getCode());
+            $this->data['schedule_error'] = true;
+        }
+    }
+
     public function dashboard(): void
     {
         $this->checkAdminAuth();
+        $this->ensureWeeklySchedule();
 
         $dbUrl        = env('DATABASE_URL') ?: env('SUPABASE_DB_URL');
         $supabaseUrl  = rtrim((string) env('SUPABASE_URL', ''), '/');
@@ -295,6 +310,7 @@ class AdminController extends BaseController
     public function events(string $kind = ''): void
     {
         $this->checkAdminAuth();
+        $this->ensureWeeklySchedule();
         $kind     = $kind ?: ($_GET['kind'] ?? '');
         $archived = ($_GET['archived'] ?? '0') === '1';
         $period = $_GET['period'] ?? 'upcoming';
@@ -323,6 +339,7 @@ class AdminController extends BaseController
     public function week(): void
     {
         $this->checkAdminAuth();
+        $this->ensureWeeklySchedule();
         $monday = WeeklySchedule::monday(is_string($this->query('date')) ? $this->query('date') : '');
         $slots = WeeklySchedule::slots($monday);
         $_SESSION['week_token'] ??= bin2hex(random_bytes(32));
@@ -335,7 +352,7 @@ class AdminController extends BaseController
                 $this->data['error'] = 'Chọn ít nhất một buổi trong tuần này.';
             } else {
                 $requested = array_intersect_key($slots, array_flip($selected));
-                $added = $this->eventModel->publishWeek($monday, $requested);
+                $added = $this->eventModel->insertSlots($requested);
                 $_SESSION['week_result'] = $added;
                 $this->redirect('/admin/events/week?date=' . $monday->format('Y-m-d'));
             }
@@ -344,8 +361,9 @@ class AdminController extends BaseController
         unset($_SESSION['week_result']);
         $this->data['monday'] = $monday;
         $this->data['slots'] = $slots;
-        $this->data['existing'] = $this->eventModel->weekByDay($monday);
-        $this->renderView('admin', 'week', 'Lập lịch tuần', 'week');
+        $this->data['events'] = $this->eventModel->forWeek($monday);
+        $this->data['auto_end'] = WeeklySchedule::monday('')->modify('+' . WeeklySchedule::WEEKS_AHEAD . ' weeks +6 days');
+        $this->renderView('admin', 'week', 'Lịch tuần', 'week');
     }
 
     private function eventFormData(): array

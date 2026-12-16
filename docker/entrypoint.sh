@@ -14,5 +14,17 @@ sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" \
 # Đảm bảo Apache bind vào 0.0.0.0 (không chỉ localhost)
 echo "ServerName 0.0.0.0" >> /etc/apache2/apache2.conf
 
+# Start with a full calendar, retry a transient failure after five minutes.
+# Each PHP process exits after one run and releases its PostgreSQL connection.
+(
+    while true; do
+        if php /var/www/html/bin/sync-weekly.php; then
+            sleep 86400
+        else
+            sleep 300
+        fi
+    done
+) &
+
 echo "[entrypoint] Starting Apache on port ${PORT}"
 exec apache2-foreground

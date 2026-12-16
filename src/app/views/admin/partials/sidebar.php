@@ -55,7 +55,7 @@ $isAllEvents = ($active_menu ?? '') === 'events' && $currentKind === '';
     </a>
     <a href="/admin/events/week" class="sidebar-link <?= ($active_menu??'')==='week'?'active':'' ?>">
       <span class="sl-icon"><i data-lucide="calendar-plus"></i></span>
-      <span class="sl-text">Lập lịch tuần</span>
+      <span class="sl-text">Lịch tuần</span>
     </a>
     <a href="/admin/events?period=today&mode=attendance" class="sidebar-link <?= ($active_menu??'')==='rollcall'?'active':'' ?>">
       <span class="sl-icon"><i data-lucide="list-checks"></i></span>

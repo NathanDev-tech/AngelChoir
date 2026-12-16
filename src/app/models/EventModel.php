@@ -13,6 +13,22 @@ require_once __DIR__ . '/WeeklySchedule.php';
  */
 class EventModel extends BaseModel
 {
+    // Share the same exclusions for public previews and persisted events.
+    // Include archived events so cancelling a service is permanent.
+    private const MISSING_SLOTS = <<<'SQL'
+        FROM jsonb_to_recordset(CAST(:slots AS jsonb)) AS s(
+            id uuid, kind text, title text, starts_at timestamptz, location text
+        )
+        WHERE NOT EXISTS (
+            SELECT 1 FROM public.choir_events stored
+            WHERE stored.id = s.id OR (
+                stored.kind = s.kind
+                AND stored.starts_at >= date_trunc('day', s.starts_at, 'Asia/Ho_Chi_Minh')
+                AND stored.starts_at < date_trunc('day', s.starts_at, 'Asia/Ho_Chi_Minh') + interval '24 hours'
+            )
+        )
+    SQL;
+
     private const KINDS = ['rehearsal', 'liturgy'];
 
     private const SONG_FIELDS = [
@@ -103,17 +119,9 @@ class EventModel extends BaseModel
                                false AS recurring
                         FROM ({$sql}) e
                         UNION ALL
-                        SELECT s.id, s.kind, s.title, s.starts_at, s.location, '',
+                        SELECT s.id::text, s.kind, s.title, s.starts_at, s.location, '',
                                '', '', '', '', '', '', true AS recurring
-                        FROM jsonb_to_recordset(CAST(:slots AS jsonb)) AS s(
-                            id text, kind text, title text, starts_at timestamptz, location text
-                        )
-                        WHERE NOT EXISTS (
-                            SELECT 1 FROM public.choir_events stored
-                            WHERE stored.kind = s.kind
-                              AND (stored.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
-                                = (s.starts_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
-                        )";
+                        " . self::MISSING_SLOTS;
             }
         }
         $sql .= " ORDER BY starts_at {$order}, id";
@@ -156,44 +164,33 @@ class EventModel extends BaseModel
     // Ghi
     // ──────────────────────────────────────────────
 
-    /** Match the public calendar. A dated entry overrides its default slot, even when moved or archived. */
-    public function weekByDay(DateTimeImmutable $monday): array
+    public function forWeek(DateTimeImmutable $monday): array
     {
         $stmt = $this->conn->prepare(
-            'SELECT id, kind, starts_at, title, archived_at FROM public.choir_events
+            'SELECT ' . self::SELECT_COLS . ' FROM public.choir_events
              WHERE starts_at >= :start AND starts_at < :end
-             ORDER BY archived_at NULLS FIRST, starts_at, id'
+             ORDER BY starts_at, id'
         );
         $stmt->execute([':start' => $monday->format('c'), ':end' => $monday->modify('+7 days')->format('c')]);
-        $existing = [];
-        foreach ($stmt as $row) {
-            $time = (new DateTimeImmutable($row['starts_at']))->setTimezone($monday->getTimezone());
-            $existing[$row['kind'] . $time->format('Y-m-d')] ??= $row;
-        }
-        return $existing;
+        return $stmt->fetchAll();
     }
 
-    public function publishWeek(DateTimeImmutable $monday, array $slots): int
+    public function syncWeeklySchedule(): int
     {
-        $this->conn->beginTransaction();
-        try {
-            // Serialize two admins publishing the same week, then recheck existing slots.
-            $lock = $this->conn->prepare('SELECT pg_advisory_xact_lock(41217, CAST(:week AS integer))');
-            $lock->execute([':week' => $monday->format('Ymd')]);
-            $existing = $this->weekByDay($monday);
-            $added = 0;
-            foreach ($slots as $slot) {
-                $key = $slot['kind'] . (new DateTimeImmutable($slot['starts_at']))->format('Y-m-d');
-                if (isset($existing[$key])) continue;
-                $this->create($slot);
-                $added++;
-            }
-            $this->conn->commit();
-            return $added;
-        } catch (Throwable $e) {
-            $this->conn->rollBack();
-            throw $e;
-        }
+        return $this->insertSlots(WeeklySchedule::automaticSlots(new DateTimeImmutable()));
+    }
+
+    /** A single atomic statement, including when two web instances start together. */
+    public function insertSlots(array $slots): int
+    {
+        if (!$slots) return 0;
+        $stmt = $this->conn->prepare(
+            'INSERT INTO public.choir_events (id, kind, title, starts_at, location)
+             SELECT s.id, s.kind, s.title, s.starts_at, s.location '
+            . self::MISSING_SLOTS . ' ON CONFLICT (id) DO NOTHING'
+        );
+        $stmt->execute([':slots' => json_encode(array_values($slots), JSON_THROW_ON_ERROR)]);
+        return $stmt->rowCount();
     }
 
     public function create(array $data): string

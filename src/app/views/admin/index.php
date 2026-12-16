@@ -421,7 +421,7 @@
     }
   </style>
   <script src="/assets/search.js?v=20261216"></script>
-  <link rel="stylesheet" href="/assets/admin.css?v=20261216b"/>
+  <link rel="stylesheet" href="/assets/admin.css?v=20261216c"/>
 </head>
 <body>
 <div class="admin-shell">
@@ -437,6 +437,9 @@
 
     <!-- Page Content -->
     <div class="page-content" id="pageContent">
+      <?php if (!empty($schedule_error)): ?>
+        <p class="alert alert-danger" role="alert">Chưa thể bổ sung lịch tự động. Vui lòng tải lại trang để thử lại.</p>
+      <?php endif; ?>
       <?= $content ?>
     </div>
 

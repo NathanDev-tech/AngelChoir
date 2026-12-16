@@ -140,7 +140,7 @@
       <i data-lucide="<?= $connInfo['db_connected'] ? 'database' : 'alert-triangle' ?>"></i>
       <?= $connInfo['db_connected'] ? htmlspecialchars($connInfo['db_mode']) : 'DB chưa kết nối' ?>
     </span>
-    <a href="/admin/events/week" class="btn btn-outline btn-sm"><i data-lucide="calendar-plus"></i> Lập lịch tuần</a>
+    <a href="/admin/events/week" class="btn btn-outline btn-sm"><i data-lucide="calendar-plus"></i> Lịch tuần</a>
     <a href="/admin/announcements/add" class="btn btn-gold btn-sm"><i data-lucide="bell-plus"></i> Soạn thông báo</a>
   </div>
 </div>
@@ -271,7 +271,7 @@ $vpMeta = [
                 <div class="m">Th<?= $dt->format('m') ?></div>
               </div>
               <div class="eri">
-                <h4><?= htmlspecialchars($ev['title']) ?></h4>
+                <h4><a href="/admin/events/<?= $ev['id'] ?><?= $ev['kind'] === 'liturgy' ? '#songPlanCard' : '' ?>"><?= htmlspecialchars($ev['title']) ?></a></h4>
                 <p><i data-lucide="clock"></i> <?= $dt->format('H:i · d/m') ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
               <span class="badge <?= $ev['kind']==='liturgy'?'badge-navy':'badge-green' ?>"><?= $ev['kind']==='liturgy'?'Phụng vụ':'Tập hát' ?></span>
