@@ -1,11 +1,6 @@
 <?php
 $today = new DateTimeImmutable('today', $monday->getTimezone());
 $end = $monday->modify('+6 days');
-$available = $monday > $auto_end ? $slots : [];
-foreach ($events as $ev) {
-    $date = (new DateTimeImmutable($ev['starts_at']))->setTimezone($monday->getTimezone());
-    unset($available[$ev['kind'] . '-' . $date->format('Y-m-d')]);
-}
 ?>
 <div class="page-header">
   <div class="page-header-left">

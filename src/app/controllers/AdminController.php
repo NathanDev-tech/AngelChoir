@@ -166,15 +166,16 @@ class AdminController extends BaseController
 
         $nextWeek = WeeklySchedule::monday('')->modify('+7 days');
         $slots = WeeklySchedule::slots($nextWeek);
-        $this->eventModel->create($slots['rehearsal-' . $nextWeek->modify('+3 days')->format('Y-m-d')]);
-        $this->eventModel->create($slots['liturgy-' . $nextWeek->format('Y-m-d')] + [
+        $practice = $slots['rehearsal-' . $nextWeek->modify('+3 days')->format('Y-m-d')];
+        $mass = $slots['liturgy-' . $nextWeek->format('Y-m-d')] + [
             'entrance'    => 'Ca Nhập Lễ — Tiến Bước Vào Đền Thánh',
             'psalm'       => 'Đáp Ca — Chúa Là Mục Tử',
             'alleluia'    => 'Alleluia — Lời Chúa Hằng Sống',
             'offertory'   => 'Dâng Lễ — Của Lễ Tình Yêu',
             'communion'   => 'Hiệp Lễ — Lắng Nghe Lời Chúa',
             'recessional' => 'Kết Lễ — Khúc Ca Tạ Ơn',
-        ]);
+        ];
+        $this->eventModel->insertSlots([$practice, $mass]);
 
         $bytes = random_bytes(16);
         $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
@@ -360,9 +361,9 @@ class AdminController extends BaseController
         $this->data['week_result'] = $_SESSION['week_result'] ?? null;
         unset($_SESSION['week_result']);
         $this->data['monday'] = $monday;
-        $this->data['slots'] = $slots;
         $this->data['events'] = $this->eventModel->forWeek($monday);
         $this->data['auto_end'] = WeeklySchedule::monday('')->modify('+' . WeeklySchedule::WEEKS_AHEAD . ' weeks +6 days');
+        $this->data['available'] = $monday > $this->data['auto_end'] ? $this->eventModel->availableSlots($slots) : [];
         $this->renderView('admin', 'week', 'Lịch tuần', 'week');
     }
 
@@ -409,12 +410,12 @@ class AdminController extends BaseController
                 $this->eventModel->archive($id, true);
                 $this->redirect('/admin/events?deleted=1');
             }
-            if (isset($_POST['_restore'])) {
-                $this->eventModel->archive($id, false);
-                $this->redirect('/admin/events/' . $id . '?saved=1');
-            }
             try {
-                $this->eventModel->update($id, $this->eventFormData());
+                if (isset($_POST['_restore'])) {
+                    $this->eventModel->archive($id, false);
+                } elseif (!$this->eventModel->update($id, $this->eventFormData())) {
+                    throw new InvalidArgumentException('Buổi này đã được lưu trữ. Vui lòng kiểm tra lại lịch tuần.');
+                }
                 $this->redirect('/admin/events/' . $id . '?saved=1');
             } catch (\InvalidArgumentException $e) {
                 $error = $e->getMessage();

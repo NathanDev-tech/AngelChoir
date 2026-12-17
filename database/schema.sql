@@ -118,6 +118,9 @@ CREATE TABLE IF NOT EXISTS public.choir_events (
 CREATE INDEX IF NOT EXISTS choir_events_starts_at_idx  ON public.choir_events(starts_at);
 CREATE INDEX IF NOT EXISTS choir_events_kind_idx       ON public.choir_events(kind);
 CREATE INDEX IF NOT EXISTS choir_events_archived_idx   ON public.choir_events(archived_at);
+CREATE UNIQUE INDEX IF NOT EXISTS choir_events_active_minute_uidx
+    ON public.choir_events ((date_trunc('minute', starts_at AT TIME ZONE 'UTC')))
+    WHERE archived_at IS NULL;
 
 -- ─────────────────────────────────────────────────────────────────
 -- ĐIỂM DANH

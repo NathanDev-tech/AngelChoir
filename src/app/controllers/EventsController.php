@@ -129,7 +129,11 @@ class EventsController extends BaseController
         $this->requireMethod('POST');
         $this->requireAdmin();
 
-        $ok = $this->model->archive($id, false);
+        try {
+            $ok = $this->model->archive($id, false);
+        } catch (InvalidArgumentException $error) {
+            $this->fail($error->getMessage(), 409);
+        }
         if (!$ok) {
             $this->fail('Không tìm thấy lịch hoặc lịch chưa bị xóa.', 404);
         }

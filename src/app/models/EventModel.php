@@ -17,12 +17,16 @@ class EventModel extends BaseModel
     // Include archived events so cancelling a service is permanent.
     private const MISSING_SLOTS = <<<'SQL'
         FROM jsonb_to_recordset(CAST(:slots AS jsonb)) AS s(
-            id uuid, kind text, title text, starts_at timestamptz, location text
+            id uuid, kind text, title text, starts_at timestamptz, other_start timestamptz, location text,
+            entrance text, psalm text, alleluia text, offertory text, communion text, recessional text
         )
         WHERE NOT EXISTS (
             SELECT 1 FROM public.choir_events stored
-            WHERE stored.id = s.id OR (
+            WHERE stored.id = s.id
+               OR date_trunc('minute', stored.starts_at) = s.starts_at
+               OR (
                 stored.kind = s.kind
+                AND date_trunc('minute', stored.starts_at) IS DISTINCT FROM s.other_start
                 AND stored.starts_at >= date_trunc('day', s.starts_at, 'Asia/Ho_Chi_Minh')
                 AND stored.starts_at < date_trunc('day', s.starts_at, 'Asia/Ho_Chi_Minh') + interval '24 hours'
             )
@@ -167,12 +171,25 @@ class EventModel extends BaseModel
     public function forWeek(DateTimeImmutable $monday): array
     {
         $stmt = $this->conn->prepare(
-            'SELECT ' . self::SELECT_COLS . ' FROM public.choir_events
+            'SELECT ' . self::SELECT_COLS . ' FROM public.choir_events e
              WHERE starts_at >= :start AND starts_at < :end
+               AND (archived_at IS NULL OR NOT EXISTS (
+                   SELECT 1 FROM public.choir_events live
+                   WHERE live.archived_at IS NULL
+                     AND date_trunc(\'minute\', live.starts_at) = date_trunc(\'minute\', e.starts_at)
+               ))
              ORDER BY starts_at, id'
         );
         $stmt->execute([':start' => $monday->format('c'), ':end' => $monday->modify('+7 days')->format('c')]);
         return $stmt->fetchAll();
+    }
+
+    public function availableSlots(array $slots): array
+    {
+        $stmt = $this->conn->prepare('SELECT s.id ' . self::MISSING_SLOTS);
+        $stmt->execute([':slots' => json_encode(array_values($slots), JSON_THROW_ON_ERROR)]);
+        $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        return array_filter($slots, fn($slot) => in_array($slot['id'], $ids, true));
     }
 
     public function syncWeeklySchedule(): int
@@ -185,9 +202,12 @@ class EventModel extends BaseModel
     {
         if (!$slots) return 0;
         $stmt = $this->conn->prepare(
-            'INSERT INTO public.choir_events (id, kind, title, starts_at, location)
-             SELECT s.id, s.kind, s.title, s.starts_at, s.location '
-            . self::MISSING_SLOTS . ' ON CONFLICT (id) DO NOTHING'
+            "INSERT INTO public.choir_events (id, kind, title, starts_at, location,
+                     entrance, psalm, alleluia, offertory, communion, recessional)
+             SELECT s.id, s.kind, s.title, s.starts_at, s.location,
+                    coalesce(s.entrance, ''), coalesce(s.psalm, ''), coalesce(s.alleluia, ''),
+                    coalesce(s.offertory, ''), coalesce(s.communion, ''), coalesce(s.recessional, '') "
+            . self::MISSING_SLOTS . ' ON CONFLICT DO NOTHING'
         );
         $stmt->execute([':slots' => json_encode(array_values($slots), JSON_THROW_ON_ERROR)]);
         return $stmt->rowCount();
@@ -210,7 +230,7 @@ class EventModel extends BaseModel
         foreach ($fields as $f) {
             if ($f !== 'id') $params[":{$f}"] = $v[$f] ?? '';
         }
-        $stmt->execute($params);
+        $this->saveEvent($stmt, $params);
 
         return $id;
     }
@@ -232,7 +252,7 @@ class EventModel extends BaseModel
         foreach ($fields as $f) {
             $params[":{$f}"] = $v[$f] ?? '';
         }
-        $stmt->execute($params);
+        $this->saveEvent($stmt, $params);
 
         return $stmt->rowCount() > 0;
     }
@@ -251,13 +271,25 @@ class EventModel extends BaseModel
                 'UPDATE public.choir_events SET archived_at = NULL
                  WHERE id = :id AND archived_at IS NOT NULL'
               );
-        $stmt->execute([':id' => $id]);
+        $this->saveEvent($stmt, [':id' => $id]);
         return $stmt->rowCount() > 0;
     }
 
     // ──────────────────────────────────────────────
     // Validation
     // ──────────────────────────────────────────────
+
+    private function saveEvent(PDOStatement $stmt, array $params): void
+    {
+        try {
+            $stmt->execute($params);
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '23505') throw $error;
+            throw new InvalidArgumentException(
+                'Đã có lịch vào giờ này. Vui lòng mở buổi đã có hoặc chọn giờ khác.', 0, $error
+            );
+        }
+    }
 
     private function validate(array $data): array
     {

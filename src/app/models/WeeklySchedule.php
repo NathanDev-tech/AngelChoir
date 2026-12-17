@@ -84,12 +84,16 @@ final class WeeklySchedule
             foreach (self::TIMES as $kind => $rule) {
                 if (!in_array($weekday, $rule['days'], true)) continue;
                 $start = $day->modify($rule['time']);
+                // A service mislabelled as rehearsal at 17:30 must not cancel the 19:30 practice.
+                $other = self::TIMES[$kind === 'liturgy' ? 'rehearsal' : 'liturgy'];
+                $otherStart = in_array($weekday, $other['days'], true) ? $day->modify($other['time']) : null;
                 $key = $kind . '-' . $day->format('Y-m-d');
                 $slots[$key] = [
                     'id' => self::slotId($key),
                     'kind' => $kind,
                     'title' => $rule['title'] . ' ' . self::DAYS[$weekday],
                     'starts_at' => $start->format('c'),
+                    'other_start' => $otherStart?->format('c'),
                     'location' => 'Nhà thờ Bắc Hòa',
                 ];
             }

@@ -91,34 +91,19 @@ class ClientController extends BaseController
     {
         $this->loadCommonData();
 
-        $upcomingEvents    = [];
-        $announcements     = [];
-        $memberCount       = null;
+        $this->renderView('client', 'home', 'Ca Đoàn Thiên Thần', 'home');
+    }
+
+    public function about(): void
+    {
+        $this->loadCommonData();
         try {
-            $upcomingEvents    = $this->events()->list(limit: 5, includeWeekly: true)['data'];
-            $memberResult      = $this->members()->list(archived: false, page: 1, limit: 1);
-            $memberCount       = $memberResult['total'];
-
-            $annResult         = $this->announcements()->list(false, false, 1, 3);
-            $announcements     = $annResult['data'];
-
-            if ($this->isLoggedIn()) {
-                $reads   = $this->announcements()->readIds($_SESSION['UserID']);
-                $readSet = array_flip($reads);
-                foreach ($announcements as &$a) {
-                    $a['is_read'] = isset($readSet[$a['id']]);
-                }
-                unset($a);
-            }
-        } catch (\Throwable) {
+            $this->data['member_count'] = $this->members()->list(archived: false, page: 1, limit: 1)['total'];
+        } catch (Throwable) {
+            $this->data['member_count'] = null;
             $this->data['db_connected'] = false;
         }
-
-        $this->data['member_count']       = $memberCount;
-        $this->data['upcoming_events']    = $upcomingEvents;
-        $this->data['announcements']      = $announcements;
-
-        $this->renderView('client', 'home', 'Ca Đoàn Thiên Thần', 'home');
+        $this->renderView('client', 'about', 'Giới thiệu', 'about');
     }
 
     // ══════════════════════════════════════════════════════════════

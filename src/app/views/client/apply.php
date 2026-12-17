@@ -6,7 +6,7 @@
     <li>Ban Điều Hành sẽ liên hệ để hẹn bạn đến gặp và thử giọng.</li>
     <li>Bạn sẽ cùng ca đoàn chọn bè phù hợp và bắt đầu tập hát.</li>
   </ol>
-  <a class="voices-link" href="/#bon-be">Nghe thử bốn bè Soprano, Alto, Tenor và Bass</a>
+  <a class="voices-link" href="/gioi-thieu#bon-be">Nghe thử bốn bè Soprano, Alto, Tenor và Bass</a>
 
   <?php if (!empty($error)):  ?><div class="alert alert-danger"><i data-lucide="alert-circle"></i><?= htmlspecialchars($error) ?></div><?php endif; ?>
   <?php if (!empty($success)):?>

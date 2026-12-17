@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="/assets/design-system.css?v=20261217"/>
 
   <link rel="stylesheet" href="/assets/site.css?v=20261217"/>
-  <?php if (in_array($active_menu ?? '', ['home', 'schedule'], true)): ?>
-    <link rel="stylesheet" href="/assets/<?= $active_menu ?>.css?v=20261217"/>
+  <?php if (in_array($active_menu ?? '', ['home', 'schedule', 'about'], true)): ?>
+    <link rel="stylesheet" href="/assets/<?= $active_menu ?>.css?v=20261217b"/>
   <?php endif; ?>
   <script src="/assets/search.js?v=20261216"></script>
 </head>
@@ -32,8 +32,8 @@
 
     <nav class="site-nav" aria-label="Điều hướng chính">
       <a href="/" class="nav-link <?= ($active_menu??'')==='home'?'active':'' ?>">Trang chủ</a>
-      <a href="/#gioi-thieu" class="nav-link">Giới thiệu</a>
-      <a href="/#bon-be" class="nav-link">Bốn bè hát</a>
+      <a href="/gioi-thieu" class="nav-link <?= ($active_menu??'')==='about'?'active':'' ?>">Giới thiệu</a>
+      <a href="/gioi-thieu#bon-be" class="nav-link">Bốn bè hát</a>
       <a href="/lich" class="nav-link <?= ($active_menu??'')==='schedule'?'active':'' ?>">Lịch sinh hoạt</a>
       <a href="/hop-thu" class="nav-link <?= ($active_menu??'')==='inbox'?'active':'' ?>">
         Thông báo
@@ -86,8 +86,8 @@
 <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
   <nav class="flex flex-col gap-1" aria-label="Menu di động">
     <a href="/" class="nav-link <?= ($active_menu??'')==='home'?'active':'' ?>"><i data-lucide="home"></i> Trang chủ</a>
-    <a href="/#gioi-thieu" class="nav-link" onclick="closeMobileDrawer()"><i data-lucide="book-open"></i> Giới thiệu</a>
-    <a href="/#bon-be" class="nav-link" onclick="closeMobileDrawer()"><i data-lucide="music"></i> Bốn bè hát</a>
+    <a href="/gioi-thieu" class="nav-link <?= ($active_menu??'')==='about'?'active':'' ?>" onclick="closeMobileDrawer()"><i data-lucide="book-open"></i> Giới thiệu</a>
+    <a href="/gioi-thieu#bon-be" class="nav-link" onclick="closeMobileDrawer()"><i data-lucide="music"></i> Bốn bè hát</a>
     <a href="/lich" class="nav-link <?= ($active_menu??'')==='schedule'?'active':'' ?>"><i data-lucide="calendar-days"></i> Lịch sinh hoạt</a>
     <a href="/hop-thu" class="nav-link <?= ($active_menu??'')==='inbox'?'active':'' ?>">
       <i data-lucide="bell"></i> Thông báo
@@ -118,6 +118,7 @@
   <?= $content ?>
 </main>
 
+<?php if (($active_menu ?? '') !== 'home'): ?>
 <footer class="site-footer" role="contentinfo">
   <div class="footer-inner">
     <div class="footer-grid">
@@ -140,7 +141,7 @@
       <div class="footer-col">
         <h4>Liên kết nhanh</h4>
         <a href="/"><i data-lucide="home"></i> Trang chủ</a>
-        <a href="/#gioi-thieu"><i data-lucide="book-open"></i> Giới thiệu ca đoàn</a>
+        <a href="/gioi-thieu"><i data-lucide="book-open"></i> Giới thiệu ca đoàn</a>
         <a href="/lich"><i data-lucide="calendar-days"></i> Lịch sinh hoạt</a>
         <a href="/hop-thu"><i data-lucide="bell"></i> Thông báo</a>
         <a href="/gia-nhap"><i data-lucide="user-plus"></i> Đăng ký gia nhập</a>
@@ -164,10 +165,10 @@
 
       <div class="footer-col">
         <h4>Bốn bè hát</h4>
-        <a href="/#bon-be">Soprano · Nữ cao</a>
-        <a href="/#bon-be">Alto · Nữ trầm</a>
-        <a href="/#bon-be">Tenor · Nam cao</a>
-        <a href="/#bon-be">Bass · Nam trầm</a>
+        <a href="/gioi-thieu#bon-be">Soprano · Nữ cao</a>
+        <a href="/gioi-thieu#bon-be">Alto · Nữ trầm</a>
+        <a href="/gioi-thieu#bon-be">Tenor · Nam cao</a>
+        <a href="/gioi-thieu#bon-be">Bass · Nam trầm</a>
       </div>
     </div>
 
@@ -177,6 +178,7 @@
     </div>
   </div>
 </footer>
+<?php endif; ?>
 
 <script>
   window.lucide?.createIcons();

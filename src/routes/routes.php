@@ -137,6 +137,7 @@ if ($uri === '/verify-otp') { controller('AuthController')->verifyOtpPage(); exi
 // ════════════════════════════════════════════════════════════════
 // CLIENT PAGES  (HTML)
 // ════════════════════════════════════════════════════════════════
+if ($uri === '/gioi-thieu')        { controller('ClientController')->about();               exit; }
 if ($uri === '/')                  { controller('ClientController')->home();                exit; }
 if ($uri === '/lich')              { controller('ClientController')->schedule();            exit; }
 if ($uri === '/hop-thu')           { controller('ClientController')->inbox();               exit; }
