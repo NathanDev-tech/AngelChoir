@@ -6,7 +6,7 @@
     <nav class="topbar-breadcrumb" aria-label="Breadcrumb">
       <a href="/admin/dashboard" class="bc-item" aria-label="Bảng điều hành"><i data-lucide="home"></i></a>
       <span class="bc-sep"><i data-lucide="chevron-right"></i></span>
-      <span class="bc-item bc-current"><?= htmlspecialchars($page_title ?? 'Dashboard') ?></span>
+      <span class="bc-item bc-current"><?= htmlspecialchars($page_title ?? 'Bảng điều hành') ?></span>
     </nav>
   </div>
   <div class="topbar-right">

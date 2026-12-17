@@ -60,7 +60,7 @@
       <button type="button" class="modal-close" aria-label="Đóng" onclick="closeStatusModal()"><i data-lucide="x" style="width:16px;height:16px"></i></button>
     </div>
     <div class="modal-body">
-      <p style="font-size:.85rem;color:var(--slate-600);margin-bottom:1rem">
+      <p style="font-size: .875rem;color:var(--slate-600);margin-bottom:1rem">
         Áp dụng cho <strong id="modalSelCount">0</strong> hồ sơ đã chọn.
       </p>
       <div class="form-group" style="margin-bottom:0">
@@ -118,7 +118,7 @@
                   <a href="/admin/members/<?= $m['id'] ?>" style="color:var(--navy-900);text-decoration:none"><?= htmlspecialchars($m['name']) ?></a>
                 </div>
                 <?php if ($m['saint_name']): ?>
-                  <div style="font-size:.74rem;color:var(--slate-400)"><?= htmlspecialchars($m['saint_name']) ?></div>
+                  <div style="font-size: .75rem;color:var(--slate-400)"><?= htmlspecialchars($m['saint_name']) ?></div>
                 <?php endif; ?>
               </div>
             </div>
@@ -156,7 +156,7 @@
 
   <?php if ($paging['total'] > 0): ?>
     <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-      <span style="font-size:.8rem;color:var(--slate-500)">Hiển thị <?= count($members) ?> / <?= $paging['total'] ?> hồ sơ</span>
+      <span style="font-size: .875rem;color:var(--slate-500)">Hiển thị <?= count($members) ?> / <?= $paging['total'] ?> hồ sơ</span>
       <?php if ($paging['pages'] > 1): ?>
         <div class="pagination">
           <?php for ($p = 1; $p <= $paging['pages']; $p++): ?>

@@ -13,8 +13,8 @@
           <?= mb_strtoupper(mb_substr($session_user['name'] ?: 'A', 0, 1)) ?>
         </div>
         <div>
-          <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;font-weight:700;color:var(--slate-900)"><?= htmlspecialchars($session_user['name'] ?? '') ?></div>
-          <div style="font-size:.85rem;color:var(--slate-500);margin-top:.2rem"><?= htmlspecialchars($session_user['email'] ?? '') ?></div>
+          <div style="font-family:var(--title-font);font-size:1.3rem;font-weight:700;color:var(--slate-900)"><?= htmlspecialchars($session_user['name'] ?? '') ?></div>
+          <div style="font-size: .875rem;color:var(--slate-500);margin-top:.2rem"><?= htmlspecialchars($session_user['email'] ?? '') ?></div>
           <span class="badge badge-gold" style="margin-top:.55rem"><i data-lucide="shield-check"></i> Ban Điều Hành</span>
         </div>
       </div>
@@ -23,7 +23,7 @@
         <tr><td style="color:var(--slate-500);padding:.55rem 0;width:120px;font-weight:600">Họ tên</td><td style="font-weight:600;color:var(--slate-900)"><?= htmlspecialchars($session_user['name'] ?? '') ?></td></tr>
         <tr><td style="color:var(--slate-500);padding:.55rem 0;font-weight:600">Email</td><td><?= htmlspecialchars($session_user['email'] ?? '') ?></td></tr>
         <tr><td style="color:var(--slate-500);padding:.55rem 0;font-weight:600">Vai trò</td><td><span class="badge badge-gold">Admin</span></td></tr>
-        <tr><td style="color:var(--slate-500);padding:.55rem 0;font-weight:600">User ID</td><td style="font-size:.75rem;color:var(--slate-400);font-family:monospace;word-break:break-all"><?= htmlspecialchars($session_user['user_id'] ?? '') ?></td></tr>
+        <tr><td style="color:var(--slate-500);padding:.55rem 0;font-weight:600">User ID</td><td style="font-size: .8125rem;color:var(--slate-400);font-family:monospace;word-break:break-all"><?= htmlspecialchars($session_user['user_id'] ?? '') ?></td></tr>
       </table>
 
       <div class="divider"></div>

@@ -7,25 +7,12 @@
   <title>Đăng nhập quản trị — Ca Đoàn Thiên Thần</title>
   <link rel="icon" href="/assets/emblem.webp"/>
   <link rel="preload" as="image" href="/assets/images/choir-sky.webp"/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/assets/admin-login.css?v=20261216-center"/>
+  <link rel="stylesheet" href="/assets/admin-login.css?v=20261217"/>
 </head>
 <body>
   <main aria-labelledby="login-title">
     <header>
-      <div class="crest" aria-hidden="true">
-        <?php for ($side = 0; $side < 2; $side++): ?>
-          <?php if ($side === 1): ?>
-            <img src="/assets/emblem.webp" alt="" width="82" height="82"/>
-          <?php endif; ?>
-          <svg viewBox="0 0 100 40" class="flourish">
-            <path d="M3 20h59m14 0h21M46 14c9 0 16 0 23-7m-23 19c9 0 16 0 23 7"/>
-            <path d="M69 10q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10" fill="currentColor"/>
-          </svg>
-        <?php endfor; ?>
-      </div>
+      <img class="crest" src="/assets/emblem.webp" alt="" width="66" height="66"/>
       <p class="choir">Ca Đoàn Thiên Thần</p>
       <h1 id="login-title">Đăng nhập quản trị</h1>
       <p class="parish">Giáo xứ Bắc Hòa <span aria-hidden="true">·</span> Giáo phận Xuân Lộc</p>

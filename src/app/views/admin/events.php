@@ -102,7 +102,7 @@ $listUrl = static function (array $changes) use ($kind, $period, $month, $archiv
   <?php endforeach; ?>
   <?php if ($paging['pages'] > 1): ?>
     <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-      <span style="font-size:.8rem;color:var(--slate-500)">Hiển thị <?= count($events) ?> / <?= $paging['total'] ?> lịch</span>
+      <span style="font-size: .875rem;color:var(--slate-500)">Hiển thị <?= count($events) ?> / <?= $paging['total'] ?> lịch</span>
       <div class="pagination">
         <?php for ($p = 1; $p <= $paging['pages']; $p++): ?>
           <a href="<?= $listUrl(['page'=>$p]) ?>" class="page-btn <?= $p === $paging['page'] ? 'active' : '' ?>"><?= $p ?></a>

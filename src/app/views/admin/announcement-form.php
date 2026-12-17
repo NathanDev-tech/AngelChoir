@@ -20,7 +20,7 @@ $newUuid = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
   <form method="POST">
     <?php if (!$isEdit): ?><input type="hidden" name="id" value="<?= $newUuid ?>"/><?php endif; ?>
     <div class="card">
-      <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--gold-50);color:var(--gold-700)"><i data-lucide="bell"></i></div>Nội dung thông báo</div></div>
+      <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="bell"></i></div>Nội dung thông báo</div></div>
       <div class="card-body">
         <div class="form-group">
           <label class="form-label">Tiêu đề <span class="required">*</span></label>
@@ -47,13 +47,13 @@ $newUuid = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
   </form>
 
   <div class="card">
-    <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--ivory-100);color:var(--navy-900)"><i data-lucide="info"></i></div>Hướng dẫn</div></div>
+    <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="info"></i></div>Hướng dẫn</div></div>
     <div class="card-body">
-      <p style="font-size:.84rem;color:var(--slate-600);line-height:1.65">
+      <p style="font-size: .875rem;color:var(--slate-600);line-height:1.65">
         Thông báo sau khi đăng sẽ hiển thị ngay tại <strong>Trang chủ</strong> và mục <strong>Hộp thư thông báo</strong> của tất cả thành viên.
       </p>
       <div class="divider"></div>
-      <p style="font-size:.82rem;color:var(--slate-500);line-height:1.6">
+      <p style="font-size: .875rem;color:var(--slate-500);line-height:1.6">
         <strong style="color:var(--slate-800)">Ghim lên đầu:</strong> Các thông báo quan trọng được ghim sẽ luôn xuất hiện ở vị trí đầu tiên.
       </p>
     </div>

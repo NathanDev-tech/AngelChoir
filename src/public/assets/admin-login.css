@@ -14,7 +14,7 @@ body {
   place-items: center;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
            max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  font: 400 1rem/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+  font: 400 1rem/1.5 "Segoe UI", Arial, sans-serif;
   color: var(--ink);
   background: #543341;
   isolation: isolate;
@@ -30,51 +30,22 @@ body::before {
 }
 main {
   position: relative;
-  width: min(100%, 30rem);
-  padding: 2.6rem 3rem 1.65rem;
+  width: min(100%, 27rem);
+  padding: 2rem 2.25rem 1.25rem;
   text-align: center;
-  background: linear-gradient(165deg, #fffdf8fa, #fffaf2f7);
+  background: #fffdf9;
   border: 1px solid #fff9e9;
-  border-radius: 1.75rem;
+  border-radius: .7rem;
   box-shadow: 0 25px 85px #230c204d, 0 4px 16px #31151e26;
 }
-main::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 1px solid #bd955569;
-  border-radius: 1.35rem;
-  pointer-events: none;
-}
 p, h1 { margin: 0; }
-.crest { display: flex; align-items: center; justify-content: center; gap: .85rem; }
-.crest img {
-  border: 1px solid #cba262;
-  border-radius: 50%;
-  padding: 3px;
-  background: white;
-  box-shadow: 0 0 0 4px #fff9ec, 0 0 0 5px #cfaf727d, 0 5px 16px #45242d1f;
-}
-.crest .flourish { width: 24%; height: auto; color: var(--gold); stroke-width: 1.2; }
-.flourish:last-child { transform: scaleX(-1); }
-.choir {
-  margin-top: 1.35rem;
-  text-transform: uppercase;
-  letter-spacing: .18em;
-  font-weight: 600;
-  font-size: .75rem;
-  color: #875a25;
-}
-h1 {
-  font: 700 clamp(1.8rem, 8.45vw, 2.68rem)/1.14 "Cormorant Garamond", Georgia, serif;
-  color: #50172a;
-  margin: .65rem 0 .5rem;
-  text-wrap: balance;
-}
+.crest { border-radius: 50%; }
+.choir { font-size: .9375rem; color: var(--wine); font-weight: 600; margin-top: .25rem; }
+h1 { font: bold clamp(1.45rem, 6.8vw, 1.875rem)/1.2 Cambria, Georgia, serif; margin: .65rem 0 .4rem; }
 .parish { color: #76615d; font-size: .875rem; }
 .parish span { margin-inline: .25rem; color: var(--gold); }
 .error { padding: .75rem; margin: 1.25rem 0 0; background: #ffe9e3; color: #8d1d29; border-radius: .6rem; font-size: .9rem; }
-form { margin-top: 1.85rem; text-align: left; }
+form { margin-top: 1.4rem; text-align: left; }
 label { display: block; font-size: .9rem; font-weight: 600; margin: 1.2rem 0 .5rem; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .field { position: relative; color: #85675d; }
@@ -82,18 +53,18 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 input, button { font: inherit; color: inherit; }
 input {
   width: 100%;
-  height: 54px;
+  height: 48px;
   padding: 0 1rem 0 2.95rem;
   background: white;
   border: 1px solid #d9c8b9;
-  border-radius: .8rem;
+  border-radius: .35rem;
   color: var(--ink);
 }
 input::placeholder { color: #837571; font-size: .94rem; }
 input:focus { border-color: var(--wine); }
 :focus-visible { outline: 3px solid #cb955e99; outline-offset: 2px; }
 #pwd { padding-right: 3.2rem; }
-button { cursor: pointer; background: none; border: none; border-radius: .8rem; }
+button { cursor: pointer; background: none; border: none; border-radius: .35rem; }
 #eyeBtn { position: absolute; right: .15rem; top: 0; width: 48px; height: 100%; }
 #eyeBtn svg { vertical-align: middle; }
 #eyeBtn[aria-pressed="false"] .slash { display: none; }
@@ -104,11 +75,10 @@ button { cursor: pointer; background: none; border: none; border-radius: .8rem; 
   justify-content: center;
   gap: .8rem;
   width: 100%;
-  min-height: 54px;
+  min-height: 48px;
   font-weight: 600;
   color: white;
-  background: linear-gradient(110deg, #59162b, #812b40);
-  box-shadow: 0 6px 16px #53162721;
+  background: var(--wine);
 }
 .submit:hover { background: #501427; }
 .field:focus-within > svg { color: var(--wine); }
@@ -127,19 +97,17 @@ button { cursor: pointer; background: none; border: none; border-radius: .8rem; 
 .back svg { width: 17px; }
 .back:hover { text-decoration: underline; }
 @media (max-width: 540px) {
-  main { padding: 2.1rem clamp(1.4rem, 6.8vw, 2.25rem) 1.25rem; border-radius: 1.45rem; }
-  main::before { inset: 5px; border-radius: 1.15rem; }
-  .crest img { width: 68px; height: 68px; }
-  .choir { font-size: .68rem; letter-spacing: .15em; }
-  .parish { font-size: clamp(.69rem, 3.2vw, .84rem); }
+  main { padding: 2.1rem clamp(1.4rem, 6.8vw, 2.25rem) 1.25rem; }
+  .crest { width: 68px; height: 68px; }
+  .parish { font-size: .8125rem; }
   .parish span { margin-inline: .1rem; }
   .submit { margin-top: 1.4rem; }
 }
 @media (max-height: 705px) {
   body { padding-block: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-bottom)); }
   main { padding-block: 1.45rem .75rem; }
-  .crest img { width: 58px; height: 58px; }
-  .choir { margin-top: 1rem; }
+  .crest { width: 58px; height: 58px; }
+  .choir { margin-top: .4rem; }
   h1 { margin: .3rem 0; }
   form { margin-top: 1rem; }
   label { margin: .9rem 0 .35rem; }
@@ -150,7 +118,7 @@ button { cursor: pointer; background: none; border: none; border-radius: .8rem; 
 @media (orientation: landscape) and (max-height: 540px) {
   main { width: min(100%, 26rem); padding: 1.2rem 2rem .6rem; }
   .crest, .parish { display: none; }
-  .choir { margin-top: 0; font-size: .65rem; }
+  .choir { margin-top: 0; font-size: .875rem; }
   h1 { font-size: 2rem; }
   form { margin-top: .65rem; }
   label { margin: .55rem 0 .25rem; font-size: .84rem; }

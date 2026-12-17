@@ -16,7 +16,7 @@
         <a href="?status=withdrawn&archived=<?= $archived ? 1 : 0 ?>" class="pill-tab <?= $status === 'withdrawn' ? 'active' : '' ?>">Đã rút</a>
       </div>
       <input type="hidden" name="status" value="<?= htmlspecialchars($status) ?>"/>
-      <label style="display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--slate-600);cursor:pointer;margin-left:auto">
+      <label style="display:flex;align-items:center;gap:.45rem;font-size: .875rem;color:var(--slate-600);cursor:pointer;margin-left:auto">
         <input type="checkbox" name="archived" value="1" <?= !empty($archived) ? 'checked' : '' ?> onchange="this.form.submit()" style="accent-color:var(--navy-800);width:15px;height:15px"> Đã lưu trữ
       </label>
     </form>
@@ -56,10 +56,10 @@
               <div class="col-name"><?= htmlspecialchars($app['name']) ?></div>
             </div>
           </td>
-          <td style="font-size:.825rem;color:var(--slate-600)" class="tabular-nums"><?= htmlspecialchars($app['phone']) ?></td>
-          <td style="font-size:.825rem;color:var(--slate-600);white-space:nowrap"><?= date('d/m/Y', strtotime($app['created_at'])) ?></td>
+          <td style="font-size: .875rem;color:var(--slate-600)" class="tabular-nums"><?= htmlspecialchars($app['phone']) ?></td>
+          <td style="font-size: .875rem;color:var(--slate-600);white-space:nowrap"><?= date('d/m/Y', strtotime($app['created_at'])) ?></td>
           <td><span class="badge <?= $badges[$app['status']] ?? 'badge-gray' ?>"><?= $labels[$app['status']] ?? $app['status'] ?></span></td>
-          <td style="font-size:.8rem;color:var(--slate-500);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <td style="font-size: .875rem;color:var(--slate-500);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
             <?= htmlspecialchars($app['interview_notes'] ?: '—') ?>
           </td>
           <td class="col-actions">
@@ -74,7 +74,7 @@
   </div>
   <?php if ($paging['pages'] > 1): ?>
     <div class="card-footer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">
-      <span style="font-size:.8rem;color:var(--slate-500)">Hiển thị <?= count($items) ?> / <?= $paging['total'] ?> đơn</span>
+      <span style="font-size: .875rem;color:var(--slate-500)">Hiển thị <?= count($items) ?> / <?= $paging['total'] ?> đơn</span>
       <div class="pagination">
         <?php for ($p = 1; $p <= $paging['pages']; $p++): ?>
           <a href="?page=<?= $p ?>&status=<?= urlencode($status) ?>&archived=<?= !empty($archived) ? 1 : 0 ?>" class="page-btn <?= $p === $paging['page'] ? 'active' : '' ?>"><?= $p ?></a>

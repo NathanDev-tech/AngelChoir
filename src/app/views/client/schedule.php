@@ -11,186 +11,12 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
     return '/lich?' . htmlspecialchars(http_build_query(array_filter($params)));
 };
 ?>
-<style>
-.page-hero {
-  position: relative; overflow: hidden;
-  background: var(--navy-900);
-  padding: 2.75rem 0 2.5rem;
-  border-bottom: 1px solid rgba(198, 166, 106, .28);
-}
-.page-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .7; pointer-events: none; }
-.page-hero .container { max-width: 1180px; position: relative; z-index: 2; }
-.page-hero-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.85rem, 3.5vw, 2.45rem);
-  font-weight: 700; color: #fff;
-  display: flex; align-items: center; gap: .8rem;
-}
-.page-hero-title .hi {
-  width: 44px; height: 44px; border-radius: 11px;
-  background: rgba(198, 166, 106, .16); border: 1px solid rgba(198, 166, 106, .35);
-  display: flex; align-items: center; justify-content: center; color: var(--gold-400);
-}
-.page-hero-title .hi svg { width: 21px; height: 21px; }
-.page-hero-sub { font-size: .92rem; color: rgba(255, 255, 255, .75); margin-top: .45rem; }
-
-.schedule-wrap { max-width: 1180px; margin: 1.75rem auto 0; padding: 0 1.5rem 3rem; }
-
-.weekly-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: .75rem; margin-bottom: 1rem; }
-.weekly-summary a { display: flex; gap: 1rem; align-items: center; padding: 1rem; background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-lg); color: var(--text-muted); font-size: .86rem; }
-.weekly-summary a:hover { border-color: var(--gold-500); }
-.weekly-summary strong { color: var(--navy-900); font-size: 1rem; }
-.weekly-summary svg { color: var(--gold-700); flex-shrink: 0; }
-
-/* Filter Bar */
-.filter-card {
-  background: #fff; border: 1px solid var(--ivory-200);
-  border-radius: var(--radius-lg); padding: 1rem 1.25rem;
-  margin-bottom: 1.5rem; box-shadow: var(--shadow-xs);
-  display: flex; flex-direction: column; gap: .85rem;
-}
-.filter-row {
-  display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; justify-content: space-between;
-}
-.kind-pills {
-  display: flex; flex-wrap: wrap; gap: .35rem;
-}
-.kind-pill {
-  display: inline-flex; align-items: center; gap: .38rem;
-  padding: .46rem .9rem; border-radius: var(--radius-full);
-  font-size: .82rem; font-weight: 600;
-  border: 1px solid var(--ivory-200); background: var(--ivory-50); color: var(--text-muted);
-  transition: all var(--dur-fast);
-}
-.kind-pill svg { width: 14px; height: 14px; }
-.kind-pill:hover { border-color: var(--navy-900); color: var(--navy-900); }
-.kind-pill.active { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
-
-.filter-controls {
-  display: flex; flex-wrap: wrap; gap: .55rem; align-items: center;
-}
-.filter-controls .form-control { width: auto; padding: .48rem .8rem; font-size: .83rem; }
-
-.view-switch {
-  display: inline-flex; border: 1px solid var(--ivory-200); border-radius: var(--radius);
-  overflow: hidden; background: var(--ivory-50);
-}
-.view-btn {
-  display: inline-flex; align-items: center; gap: .38rem;
-  padding: .48rem .85rem; font-size: .8rem; font-weight: 600; color: var(--text-muted);
-}
-.view-btn svg { width: 14px; height: 14px; }
-.view-btn.active { background: var(--navy-900); color: #fff; }
-
-/* List View Event Cards */
-.event-card {
-  background: #fff; border: 1px solid var(--ivory-200);
-  border-left: 4px solid var(--navy-900);
-  border-radius: var(--radius-lg); overflow: hidden; margin-bottom: .9rem;
-  box-shadow: var(--shadow-xs); transition: box-shadow var(--dur-fast);
-}
-.event-card.is-rehearsal { border-left-color: var(--success-600); }
-.event-card:hover { box-shadow: var(--shadow); }
-.event-card-top {
-  display: flex; align-items: flex-start; gap: 1.15rem; padding: 1.2rem 1.4rem;
-}
-.ev-cal {
-  width: 60px; border-radius: 10px; overflow: hidden;
-  border: 1px solid var(--ivory-200); text-align: center; flex-shrink: 0; background: var(--ivory-50);
-}
-.ev-cal .m { background: var(--navy-900); color: #fff; font-size: .64rem; font-weight: 700; text-transform: uppercase; padding: .24rem 0; }
-.is-rehearsal .ev-cal .m { background: var(--success-600); }
-.ev-cal .d { font-size: 1.55rem; font-weight: 700; color: var(--navy-900); padding: .3rem 0 .15rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.ev-cal .y { font-size: .64rem; color: var(--text-soft); padding-bottom: .3rem; }
-.ev-main { flex: 1; min-width: 0; }
-.ev-main h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; font-weight: 700; color: var(--navy-900); margin: .35rem 0; }
-.ev-meta { display: flex; flex-wrap: wrap; gap: .9rem; font-size: .82rem; color: var(--text-muted); }
-.ev-meta span { display: inline-flex; align-items: center; gap: .32rem; }
-.ev-meta svg { width: 14px; height: 14px; color: var(--gold-700); }
-
-/* Monthly Calendar View */
-.cal-shell {
-  background: #fff; border: 1px solid var(--ivory-200); border-radius: var(--radius-xl);
-  overflow: hidden; box-shadow: var(--shadow-xs);
-}
-.cal-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 1.35rem; background: var(--ivory-50); border-bottom: 1px solid var(--ivory-200);
-}
-.cal-toolbar h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.4rem; font-weight: 700; color: var(--navy-900); }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.cal-dow {
-  padding: .6rem .35rem; text-align: center; font-size: .72rem; font-weight: 700;
-  color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em;
-  border-bottom: 1px solid var(--ivory-200); background: #fff;
-}
-.cal-cell {
-  min-height: 98px; padding: .45rem; border-right: 1px solid var(--ivory-200);
-  border-bottom: 1px solid var(--ivory-200); background: #fff;
-  display: flex; flex-direction: column; gap: .25rem;
-}
-.cal-cell:nth-child(7n) { border-right: none; }
-.cal-cell.muted { background: var(--ivory-50); color: var(--text-soft); }
-.cal-cell.today .cal-num { background: var(--gold-500); color: var(--navy-900); }
-.cal-num {
-  width: 24px; height: 24px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: .76rem; font-weight: 700; color: var(--navy-900);
-}
-.cal-ev-chip {
-  display: block; width: 100%; text-align: left;
-  padding: .22rem .4rem; border-radius: 5px;
-  font-size: .7rem; font-weight: 600;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: #fff; background: var(--navy-900);
-}
-.cal-ev-chip.rehearsal { background: var(--success-600); }
-
-@media (max-width: 768px) {
-  .schedule-wrap { padding: 0 1rem 2.5rem; }
-  .event-card-top { flex-direction: column; gap: .85rem; padding: 1rem 1.15rem; }
-  .ev-cal { display: flex; align-items: center; width: auto; gap: .5rem; padding: .25rem .6rem; }
-  .ev-cal .m { background: none !important; color: var(--navy-900); padding: 0; font-size: .75rem; }
-  .ev-cal .d { font-size: 1rem; padding: 0; }
-  .ev-cal .y { padding: 0; font-size: .75rem; }
-  .cal-cell { min-height: 64px; padding: .15rem; }
-  .cal-toolbar { padding: .85rem .5rem; }
-  .cal-toolbar h2 { font-size: 1.14rem; }
-  .cal-toolbar a span, .cal-ev-chip span { display: none; }
-  .cal-toolbar a { min-width: 40px; min-height: 40px; }
-  .ev-main { width: 100%; overflow-wrap: anywhere; }
-  .kind-pill { padding: .6rem; font-size: .76rem; }
-  .cal-ev-chip { font-size: .62rem; padding: .45rem 0; text-align: center; }
-}
-@media print {
-  .site-header, .site-footer, .filter-card, .view-switch, .modal-footer, .modal-close,
-  body:has(#schedModal[open]) .site-main > :not(#schedModal) { display: none !important; }
-  #schedModal[open], #schedModal .modal-box {
-    position: static; width: 100%; height: auto; max-width: none; max-height: none;
-    overflow: visible; box-shadow: none; background: white; opacity: 1;
-  }
-}
-</style>
-
-<div class="page-hero">
-  <img src="/assets/images/angel-choir.webp" alt="" class="page-hero-bg" aria-hidden="true"/>
-  <div class="container">
-    <div class="page-hero-title" role="heading" aria-level="1">
-      <div class="hi"><i data-lucide="calendar-days"></i></div>
-      Lịch sinh hoạt
-    </div>
-    <p class="page-hero-sub">Tập hát, Thánh lễ và phiếu bài hát theo giờ Việt Nam.</p>
-  </div>
-</div>
-
 <div class="schedule-wrap">
-
-  <section class="weekly-summary" aria-label="Lịch cố định hằng tuần">
+  <h1>Lịch sinh hoạt</h1>
+  <section class="weekly-summary" aria-label="Lịch cố định hằng tuần theo giờ Việt Nam">
     <?php foreach (WeeklySchedule::TIMES as $type => $rule): ?>
       <a href="/lich?kind=<?= $type ?>">
-        <i data-lucide="<?= $type === 'liturgy' ? 'church' : 'music' ?>"></i>
-        <div><strong><?= $rule['title'] ?> · <?= $rule['time'] ?></strong>
-        <div><?= WeeklySchedule::label($type) ?> hằng tuần</div></div>
+        <strong><?= $type === 'liturgy' ? 'Hát lễ' : $rule['title'] ?> <?= $rule['time'] ?></strong> · <?= WeeklySchedule::label($type) ?>
       </a>
     <?php endforeach; ?>
   </section>
@@ -214,7 +40,9 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
         <input type="hidden" name="kind" value="<?= htmlspecialchars($kind) ?>"/>
         <?php if ($calendar): ?>
           <input type="hidden" name="view" value="calendar"/>
-          <a href="<?= $scheduleUrl(['month' => $today->format('Y-m')]) ?>" class="btn btn-outline btn-sm">Tháng này</a>
+          <?php if ($month !== $today->format('Y-m')): ?>
+            <a href="<?= $scheduleUrl(['month' => $today->format('Y-m')]) ?>" class="btn btn-outline btn-sm">Tháng này</a>
+          <?php endif; ?>
         <?php else: ?>
           <select name="period" class="form-control" onchange="this.form.elements.month.value=''; this.form.submit()" aria-label="Khoảng thời gian">
             <?php if ($month): ?><option disabled selected>Theo tháng</option><?php endif; ?>
@@ -225,8 +53,8 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
         <?php endif; ?>
         <input type="month" name="month" class="form-control" value="<?= htmlspecialchars($month) ?>" aria-label="Lọc theo tháng năm"/>
         <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="filter"></i> Lọc</button>
-        <?php if ($kind || $period !== 'upcoming' || $month): ?>
-          <a href="/lich" class="btn btn-outline btn-sm">Đặt lại</a>
+        <?php if ($kind || (!$calendar && ($period !== 'upcoming' || $month))): ?>
+          <a href="<?= $calendar ? '/lich?view=calendar' : '/lich' ?>" class="btn btn-outline btn-sm">Đặt lại</a>
         <?php endif; ?>
       </div>
 
@@ -285,16 +113,14 @@ $scheduleUrl = static function (array $changes) use ($kind, $month, $period, $ca
       ?>
         <article class="event-card <?= $isLiturgy ? 'is-liturgy' : 'is-rehearsal' ?>">
           <div class="event-card-top">
-            <div class="ev-cal">
-              <div class="m">Th<?= $dt->format('m') ?></div>
-              <div class="d"><?= $dt->format('d') ?></div>
-              <div class="y"><?= $dt->format('Y') ?></div>
-            </div>
+            <time class="ev-cal" datetime="<?= $dt->format('c') ?>">
+              <span class="d"><?= $dt->format('d') ?></span>Th. <?= $dt->format('n') ?>
+            </time>
             <div class="ev-main">
               <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap">
                 <span class="badge <?= $isLiturgy ? 'badge-navy' : 'badge-green' ?>"><?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?></span>
                 <?php if (!empty($ev['recurring'])): ?><span class="badge badge-gold">Định kỳ</span><?php endif; ?>
-                <span class="badge badge-gray"><?= $vnDay ?></span>
+                <span class="text-sm text-muted"><?= $vnDay ?></span>
               </div>
               <h3><?= htmlspecialchars($ev['title']) ?></h3>
               <div class="ev-meta">
@@ -395,11 +221,11 @@ function openScheduleDetail(idx) {
   if (ev.location) html += `<p class="text-sm text-muted mb-3"><strong style="color:var(--navy-900)">Địa điểm:</strong> ${esc(ev.location)}</p>`;
   if (ev.notes) html += `<div style="padding:.85rem 1rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:10px;font-size:.875rem;margin-bottom:1rem;white-space:pre-wrap">${esc(ev.notes)}</div>`;
   if (ev.is_liturgy) {
-    html += `<div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-700);margin-bottom:.6rem">Phiếu bài hát phụng vụ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">`;
+    html += `<div style="font-size: .8125rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-700);margin-bottom:.6rem">Phiếu bài hát phụng vụ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">`;
     for (const [k, v] of Object.entries(ev.songs)) {
       html += `<div style="padding:.55rem .75rem;background:var(--ivory-50);border:1px solid var(--ivory-200);border-radius:8px">
-        <div style="font-size:.68rem;font-weight:700;color:var(--text-soft);text-transform:uppercase">${esc(k)}</div>
-        <div style="font-size:.84rem;font-weight:600;color:${v ? 'var(--navy-900)' : 'var(--text-soft)'}">${esc(v || 'Chưa cập nhật')}</div>
+        <div style="font-size: .75rem;font-weight:700;color:var(--text-soft);text-transform:uppercase">${esc(k)}</div>
+        <div style="font-size: .875rem;font-weight:600;color:${v ? 'var(--navy-900)' : 'var(--text-soft)'}">${esc(v || 'Chưa cập nhật')}</div>
       </div>`;
     }
     html += `</div>`;

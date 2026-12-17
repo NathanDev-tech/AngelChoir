@@ -6,33 +6,22 @@
   gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;
 }
 .inbox-header h1 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.1rem; font-weight: 700; color: var(--navy-900);
+  font-family: var(--title-font);
+  font-size: clamp(1.625rem, 4vw, 2rem); font-weight: 700; color: var(--navy-900);
   display: flex; align-items: center; gap: .75rem;
 }
-.inbox-header h1 .hi {
-  width: 44px; height: 44px; border-radius: 11px;
-  background: var(--gold-50); border: 1px solid var(--gold-200);
-  display: flex; align-items: center; justify-content: center; color: var(--gold-700);
-}
-.inbox-header h1 .hi svg { width: 21px; height: 21px; }
 .inbox-toolbar {
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;
 }
-.ann-card {
-  background: #fff; border: 1px solid var(--ivory-200);
-  border-radius: var(--radius-lg); overflow: hidden; margin-bottom: .9rem;
-  box-shadow: var(--shadow-xs); transition: box-shadow var(--dur-fast), border-color var(--dur-fast);
-}
-.ann-card:hover { box-shadow: var(--shadow); border-color: var(--gold-200); }
-.ann-card.pinned { border-color: var(--gold-200); }
-.ann-card.unread { border-left: 4px solid var(--navy-900); }
-.ann-card-top { padding: 1.3rem 1.5rem; cursor: pointer; }
+.ann-card { border-top: 1px solid var(--ivory-200); }
+.ann-card:hover { background: var(--ivory-50); }
+.ann-card.unread { border-left: 3px solid var(--navy-900); }
+.ann-card-top { padding: 1rem; cursor: pointer; }
 .ann-card-meta { display: flex; align-items: center; gap: .45rem; margin-bottom: .6rem; flex-wrap: wrap; }
-.ann-card-meta time { font-size: .76rem; color: var(--text-soft); margin-left: auto; }
+.ann-card-meta time { font-size: .8125rem; color: var(--text-soft); margin-left: auto; }
 .ann-card-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: var(--title-font);
   font-size: 1.3rem; font-weight: 700; color: var(--navy-900); margin-bottom: .45rem; line-height: 1.3;
 }
 .ann-card-body {
@@ -54,8 +43,7 @@
 <div class="inbox-wrap">
   <div class="inbox-header">
     <h1>
-      <div class="hi"><i data-lucide="bell"></i></div>
-      Bảng tin &amp; Thông báo
+      Thông báo
       <?php if (($unread_count ?? 0) > 0): ?>
         <span class="badge badge-red" id="inboxUnreadPill"><?= $unread_count ?> chưa đọc</span>
       <?php endif; ?>

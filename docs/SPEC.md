@@ -6,10 +6,11 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 
 ## Ngôn ngữ thị giác
 
-- Dùng nền giấy ngà, tiêu đề serif, chữ giao diện Be Vietnam Pro, màu đỏ rượu cho thao tác chính và vàng cổ cho điểm nhấn. Giữ huy hiệu ca đoàn trên thanh điều hướng. Trạng thái thành công, lỗi và chưa đọc có nhãn chữ.
-- Tranh bìa minh họa ba thiên thần hát chung một cuốn thánh ca, tạo bằng ImageGen. Giữ khoảng sáng cho chữ bên trái ở màn hình rộng. Trên điện thoại, đặt tranh và lời giới thiệu theo chiều dọc. Cấp phát kích thước ảnh trước khi tải, dùng WebP cho bìa và huy hiệu.
+- Trang công khai dùng nền trắng, màu đỏ rượu của ca đoàn và tiêu đề Cambria hoặc Georgia. Trang quản trị dùng nền xám nhạt, thanh bên xám đậm và chữ không chân. Biểu mẫu ưu tiên Segoe UI, sau đó đến Arial và phông mặc định của máy.
+- Cỡ chữ nội dung khoảng 16 px, nhãn và nút 14–16 px, thông tin phụ 12–14 px. Dùng đường kẻ phân tách các buổi. Hạn chế thẻ lồng nhau và biểu tượng trang trí.
+- Tranh ba thiên thần hát chung một cuốn thánh ca nằm cạnh giờ sinh hoạt trên máy tính và phía trên phần giới thiệu trên điện thoại. Giữ huy hiệu ca đoàn trên thanh điều hướng.
 - Đặt trích đoạn [Singing Angels của Jan van Eyck](https://commons.wikimedia.org/wiki/File:Jan_van_Eyck_-_The_Ghent_Altarpiece_-_Singing_Angels_(detail)_-_WGA07641.jpg) cạnh nội dung về sứ mạng, kèm nguồn tác phẩm.
-- Áp dụng cùng hệ màu, kiểu chữ, tiêu điểm bàn phím, nút và biểu mẫu cho trang ca viên, xác thực và quản trị. Giảm chuyển động khi thiết bị yêu cầu.
+- Dùng chung kiểu nút, biểu mẫu và tiêu điểm bàn phím. Giảm chuyển động khi thiết bị yêu cầu.
 
 ## Luồng sử dụng
 
@@ -28,7 +29,7 @@ Người đến lần đầu nhận ra Ca Đoàn Thiên Thần của Giáo xứ 
 
 ### Quản trị
 
-- Tổng quan dùng số liệu đang có để dẫn đến quản lý ca viên, lịch, thống kê chuyên cần và đơn chờ duyệt. Cho phép tìm nhanh mục quản trị theo tên tiếng Việt.
+- Tổng quan hiển thị lịch sắp tới và nút điểm danh ngay dưới số liệu tóm tắt. Đặt biểu đồ phân bè ở cuối. Cho phép tìm nhanh mục quản trị theo tên tiếng Việt.
 - Thanh bên có thể thu gọn trên máy tính, đóng bằng Escape trên di động. Giữ nguyên quyền truy cập của từng vai trò và các đường dẫn hiện có.
 
 ### Ca viên, điểm danh và lịch tuần

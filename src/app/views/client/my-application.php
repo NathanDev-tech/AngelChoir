@@ -9,23 +9,14 @@
   margin-bottom: 1.75rem;
 }
 .myapp-header h1 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.05rem;
+  font-family: var(--title-font);
+  font-size: clamp(1.625rem, 4vw, 2rem);
   font-weight: 700;
   color: var(--navy-900);
   display: flex;
   align-items: center;
   gap: .8rem;
 }
-.myapp-header h1 .hi {
-  width: 46px; height: 46px;
-  background: var(--navy-50);
-  border: 1px solid var(--navy-100);
-  border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--navy-900);
-}
-.myapp-header h1 .hi svg { width: 22px; height: 22px; }
 
 .app-card {
   background: #fff;
@@ -33,7 +24,7 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 1.15rem;
-  box-shadow: var(--shadow-sm);
+
 }
 .app-card-top {
   padding: 1.25rem 1.5rem;
@@ -44,7 +35,7 @@
   flex-wrap: wrap;
 }
 .app-card-info h3 { font-size: 1.05rem; font-weight: 700; color: var(--slate-900); margin-bottom: .35rem; }
-.app-card-info .meta { font-size: .8rem; color: var(--slate-500); display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; }
+.app-card-info .meta { font-size: .875rem; color: var(--slate-500); display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; }
 .app-card-info .meta span { display: inline-flex; align-items: center; gap: .3rem; }
 .app-card-info .meta svg { width: 13px; height: 13px; color: var(--slate-400); }
 
@@ -56,7 +47,7 @@
   padding: .85rem 1.5rem;
   background: var(--ivory-50);
   border-top: 1px solid var(--slate-100);
-  font-size: .78rem;
+  font-size: .8125rem;
   color: var(--slate-500);
   flex-wrap: wrap;
 }
@@ -85,7 +76,7 @@
   background: var(--gold-50);
 }
 .interview-notes .label {
-  font-size: .72rem;
+  font-size: .75rem;
   font-weight: 700;
   color: var(--gold-700);
   text-transform: uppercase;
@@ -110,7 +101,6 @@
 <div class="myapp-wrap">
   <div class="myapp-header">
     <h1>
-      <div class="hi"><i data-lucide="clipboard-list"></i></div>
       Đơn của tôi
     </h1>
     <a href="/gia-nhap" class="btn btn-gold btn-sm"><i data-lucide="plus"></i> Nộp đơn mới</a>

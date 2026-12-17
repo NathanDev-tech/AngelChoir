@@ -136,7 +136,7 @@ class AdminController extends BaseController
         $this->data['upcoming_events']      = $upcomingEvents;
         $this->data['recent_announcements'] = $recentAnnouncements;
 
-        $this->renderView('admin', 'dashboard', 'Dashboard', 'dashboard');
+        $this->renderView('admin', 'dashboard', 'Bảng điều hành', 'dashboard');
     }
 
     public function seedSampleData(): void

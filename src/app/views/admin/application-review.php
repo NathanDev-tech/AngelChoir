@@ -17,7 +17,7 @@ $labels = ['pending'=>'Chờ duyệt','approved'=>'Đã duyệt','rejected'=>'T�
 <div class="admin-equal-grid">
   <!-- Thông tin đơn -->
   <div class="card">
-    <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--navy-50);color:var(--navy-800)"><i data-lucide="user"></i></div>Thông tin ứng viên</div></div>
+    <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="user"></i></div>Thông tin ứng viên</div></div>
     <div class="card-body">
       <table style="width:100%;font-size:.875rem;border-collapse:collapse">
         <tr><td style="color:var(--slate-500);padding:.5rem 0;width:110px;font-weight:600">Họ tên</td><td><strong><?= htmlspecialchars($app['name']) ?></strong></td></tr>
@@ -26,14 +26,14 @@ $labels = ['pending'=>'Chờ duyệt','approved'=>'Đã duyệt','rejected'=>'T�
         <tr><td style="color:var(--slate-500);padding:.5rem 0;font-weight:600">Trạng thái</td><td><span class="badge <?= $badges[$app['status']] ?? 'badge-gray' ?>"><?= $labels[$app['status']] ?? $app['status'] ?></span></td></tr>
       </table>
       <div class="divider"></div>
-      <div style="font-weight:700;font-size:.8rem;color:var(--slate-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem">Nguyện vọng tham gia</div>
+      <div style="font-weight:700;font-size: .875rem;color:var(--slate-600);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem">Nguyện vọng tham gia</div>
       <div style="font-size:.9rem;color:var(--slate-700);line-height:1.75;white-space:pre-wrap;background:var(--ivory-50);padding:1rem 1.15rem;border-radius:var(--radius);border:1px solid var(--ivory-200)"><?= htmlspecialchars($app['motivation']) ?></div>
     </div>
   </div>
 
   <!-- Form duyệt -->
   <div class="card">
-    <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--gold-50);color:var(--gold-700)"><i data-lucide="clipboard-check"></i></div>Phản hồi Ban Điều Hành</div></div>
+    <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="clipboard-check"></i></div>Phản hồi Ban Điều Hành</div></div>
     <div class="card-body">
       <form method="POST">
         <div class="form-group">

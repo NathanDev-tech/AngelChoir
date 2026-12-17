@@ -30,7 +30,7 @@ if (!empty($error)) {
   <div style="display:flex;flex-direction:column;gap:1.25rem">
 
     <div class="card">
-      <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--navy-50);color:var(--navy-800)"><i data-lucide="calendar-days"></i></div>Thông tin chung</div></div>
+      <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="calendar-days"></i></div>Thông tin chung</div></div>
       <div class="card-body">
         <div class="form-row">
           <div class="form-group">
@@ -62,7 +62,7 @@ if (!empty($error)) {
     </div>
 
     <div class="card" id="songPlanCard" style="display:<?= ($event['kind'] ?? 'rehearsal') === 'liturgy' ? 'block' : 'none' ?>">
-      <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--gold-50);color:var(--gold-700)"><i data-lucide="list-music"></i></div>Phiếu bài hát phụng vụ <span class="badge badge-gold" id="planCount"></span></div></div>
+      <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="list-music"></i></div>Phiếu bài hát phụng vụ <span class="badge badge-gold" id="planCount"></span></div></div>
       <div class="card-body">
         <div class="form-row">
           <?php foreach ([['entrance','Nhập Lễ'],['psalm','Đáp Ca'],['alleluia','Tung Hô Tin Mừng'],['offertory','Dâng Lễ'],['communion','Hiệp Lễ'],['recessional','Kết Lễ']] as [$k, $lbl]): ?>
@@ -76,7 +76,7 @@ if (!empty($error)) {
 
   <!-- Sidebar Actions -->
   <div class="card">
-    <div class="card-header"><div class="card-title"><div class="icon-wrap" style="background:var(--ivory-100);color:var(--slate-700)"><i data-lucide="settings-2"></i></div>Lưu &amp; Tùy chọn</div></div>
+    <div class="card-header"><div class="card-title"><div class="icon-wrap"><i data-lucide="settings-2"></i></div>Lưu &amp; Tùy chọn</div></div>
     <div class="card-body" style="display:flex;flex-direction:column;gap:.75rem">
       <button type="submit" class="btn btn-primary w-full"><i data-lucide="save"></i> <?= $isEdit ? 'Lưu thay đổi' : 'Tạo lịch mới' ?></button>
       <?php if ($isEdit && empty($event['archived_at'])): ?>

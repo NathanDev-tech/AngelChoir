@@ -25,7 +25,7 @@ if (!empty($error)) {
   <form method="POST" class="record-form">
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><div class="icon-wrap" style="background:var(--navy-50);color:var(--navy-800)"><i data-lucide="user"></i></div>Thông tin hồ sơ</div>
+        <div class="card-title"><div class="icon-wrap"><i data-lucide="user"></i></div>Thông tin hồ sơ</div>
       </div>
       <div class="card-body">
         <div class="form-row">
@@ -82,17 +82,17 @@ if (!empty($error)) {
   <div style="display:flex;flex-direction:column;gap:1rem">
     <div class="card">
       <div class="card-header">
-        <div class="card-title"><div class="icon-wrap" style="background:var(--navy-50);color:var(--navy-800)"><i data-lucide="link"></i></div>Liên kết tài khoản</div>
+        <div class="card-title"><div class="icon-wrap"><i data-lucide="link"></i></div>Liên kết tài khoản</div>
       </div>
       <div class="card-body">
-        <p style="font-size:.82rem;color:var(--slate-500);margin-bottom:.9rem;line-height:1.55">
+        <p style="font-size: .875rem;color:var(--slate-500);margin-bottom:.9rem;line-height:1.55">
           Gắn UUID tài khoản thành viên để ca viên tự xem được lịch sử chuyên cần cá nhân trên cổng thông tin.
         </p>
         <div class="form-group" style="margin-bottom:.75rem">
           <input class="form-control" id="accountUuid" aria-label="UUID tài khoản" value="<?= htmlspecialchars($linked_account ?? '') ?>" placeholder="UUID tài khoản (để trống để gỡ)"/>
         </div>
         <button type="button" class="btn btn-primary btn-sm w-full" onclick="linkAccount()"><i data-lucide="link"></i> Lưu liên kết</button>
-        <div id="linkMsg" style="margin-top:.65rem;font-size:.8rem;font-weight:600"></div>
+        <div id="linkMsg" style="margin-top:.65rem;font-size: .875rem;font-weight:600"></div>
       </div>
     </div>
 

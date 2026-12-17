@@ -66,10 +66,10 @@
                 <div class="progress-bar" style="flex:1">
                   <div class="progress-fill <?= $rate >= 80 ? 'green' : ($rate >= 60 ? 'gold' : 'red') ?>" style="width:<?= $rate ?>%"></div>
                 </div>
-                <span style="font-size:.82rem;font-weight:800;color:<?= $rateColor ?>;min-width:38px;text-align:right" class="tabular-nums"><?= $rate ?>%</span>
+                <span style="font-size: .875rem;font-weight:800;color:<?= $rateColor ?>;min-width:38px;text-align:right" class="tabular-nums"><?= $rate ?>%</span>
               </div>
             <?php else: ?>
-              <span style="color:var(--slate-400);font-size:.8rem">Chưa có dữ liệu</span>
+              <span style="color:var(--slate-400);font-size: .875rem">Chưa có dữ liệu</span>
             <?php endif; ?>
           </td>
         </tr>
