@@ -1,7 +1,7 @@
 <div class="page-header">
   <div class="page-header-left">
     <h1>Điểm danh</h1>
-    <p><strong><a href="/admin/events/<?= $event['id'] ?>"><?= htmlspecialchars($event['title']) ?></a></strong> · <?= (new DateTimeImmutable($event['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i · d/m/Y') ?></p>
+    <p><strong><a href="/admin/events/<?= $event['id'] ?>"><?= htmlspecialchars($event['title']) ?></a></strong> · <?= $event['kind'] === 'liturgy' ? 'Phụng vụ' : 'Tập hát' ?> · <?= (new DateTimeImmutable($event['starts_at']))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('H:i · d/m/Y') ?></p>
   </div>
   <a href="/admin/events/<?= $event['id'] ?>" class="btn btn-outline"><i data-lucide="calendar-days"></i> Chi tiết buổi</a>
 </div>

@@ -71,7 +71,7 @@ $vnDays = WeeklySchedule::DAYS;
               <div class="ev-info">
                 <?php if (!empty($ev['recurring'])): ?><span class="badge badge-gold">Định kỳ</span><?php endif; ?>
                 <h4><?= htmlspecialchars($ev['title']) ?></h4>
-                <p><?= $dt->format('H:i') ?> · <?= $vnDay ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
+                <p><?= $dt->format('H:i') ?> · <?= $isLiturgy ? 'Phụng vụ' : 'Tập hát' ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
               <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-soft)"></i>
             </button>

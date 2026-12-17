@@ -39,7 +39,7 @@ foreach ($events as $ev) {
     <article class="week-row <?= $isToday ? 'is-today' : '' ?>">
       <span class="time-tile <?= $isMass ? '' : 'practice' ?>"><?= $start->format('H:i') ?></span>
       <div class="week-title">
-        <small><?= $isToday ? 'Hôm nay' : WeeklySchedule::DAYS[$start->format('w')] ?> · <?= $start->format('d/m') ?><?= $removed ? ' · Đã xóa' : '' ?></small>
+        <small><?= $isToday ? 'Hôm nay' : WeeklySchedule::DAYS[$start->format('w')] ?> · <?= $start->format('d/m') ?> · <?= $isMass ? 'Phụng vụ' : 'Tập hát' ?><?= $removed ? ' · Đã xóa' : '' ?></small>
         <a href="<?= $url ?>"><?= htmlspecialchars($ev['title']) ?></a>
       </div>
       <div class="agenda-actions">

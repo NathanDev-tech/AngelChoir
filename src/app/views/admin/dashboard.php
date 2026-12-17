@@ -70,7 +70,7 @@
               <time datetime="<?= $dt->format('c') ?>"><?= $dt->format('H:i') ?><span><?= $dt->format('d/m') ?></span></time>
               <div>
                 <h4><a href="/admin/events/<?= $ev['id'] ?><?= $ev['kind'] === 'liturgy' ? '#songPlanCard' : '' ?>"><?= htmlspecialchars($ev['title']) ?></a></h4>
-                <p><?= htmlspecialchars($ev['location'] ?: WeeklySchedule::DAYS[$dt->format('w')]) ?></p>
+                <p><?= $ev['kind'] === 'liturgy' ? 'Phụng vụ' : 'Tập hát' ?><?= $ev['location'] ? ' · ' . htmlspecialchars($ev['location']) : '' ?></p>
               </div>
               <a href="/admin/attendance/<?= $ev['id'] ?>" class="btn btn-outline btn-xs" aria-label="Điểm danh"><i data-lucide="check-circle-2"></i> Điểm danh</a>
             </div>
