@@ -20,6 +20,7 @@
       <div class="form-group">
         <label class="form-label" for="otpCode">Mã xác nhận (OTP)</label>
         <input class="form-control otp-input" id="otpCode" name="otp" required maxlength="10"
+               pattern="[0-9]{1,10}" title="Mã xác nhận chỉ được gồm các chữ số từ 0 đến 9."
                inputmode="numeric" autocomplete="one-time-code" placeholder="000000"/>
       </div>
       <button type="submit" class="btn btn-primary btn-full btn-lg" id="otpSubmitBtn">

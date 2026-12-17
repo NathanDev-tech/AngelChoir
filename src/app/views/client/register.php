@@ -22,6 +22,7 @@
         <div class="input-group">
           <div class="input-icon"><i data-lucide="user"></i></div>
           <input class="form-control" id="regName" autocomplete="name" name="name" required maxlength="160" autofocus
+                 pattern=".*[^\s\p{Cf}].*" title="Họ tên không được chỉ gồm khoảng trắng."
                  value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" placeholder="Nguyễn Văn An"/>
         </div>
       </div>

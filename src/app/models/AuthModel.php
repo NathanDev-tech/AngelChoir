@@ -87,6 +87,10 @@ class AuthModel
      */
     public function register(string $email, string $password, string $fullName): array
     {
+        if (!preg_match('/[^\s\p{Cf}]/u', $fullName)) {
+            throw new \RuntimeException('blank_full_name');
+        }
+
         $response = $this->supabasePost('/auth/v1/signup', [
             'email'    => $email,
             'password' => $password,
@@ -112,6 +116,10 @@ class AuthModel
      */
     public function verifyOtp(string $email, string $token): array
     {
+        if (!preg_match('/\A[0-9]{1,10}\z/', $token)) {
+            throw new \RuntimeException('invalid_otp_format');
+        }
+
         $response = $this->supabasePost('/auth/v1/verify', [
             'type'  => 'email',
             'email' => $email,

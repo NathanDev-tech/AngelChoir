@@ -2,6 +2,8 @@
 
 RESTful API quản lý Ca Đoàn Thiên Thần · Giáo xứ Bắc Hòa · Giáo phận Xuân Lộc.
 
+[Hướng dẫn chạy kiểm thử E2E bằng Playwright](tests/e2e/README.md)
+
 **Tech stack:** PHP 8.2 · Apache · PostgreSQL (Supabase) · JWT (HS256) · Docker
 
 ---

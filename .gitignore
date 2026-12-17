@@ -37,3 +37,9 @@ docker-compose.local.yml
 # ── OS ────────────────────────────────────────────────────────────
 desktop.ini
 *.lnk
+
+# Playwright
+/node_modules/
+/test-results/
+/playwright-report/
+/.playwright/

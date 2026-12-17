@@ -352,6 +352,8 @@ class AuthController extends BaseController
             return $code;
         }
         return match ($code) {
+            'blank_full_name'              => 'Họ tên không được chỉ gồm khoảng trắng.',
+            'invalid_otp_format'           => 'Mã xác nhận chỉ được gồm các chữ số từ 0 đến 9 và dài tối đa 10 ký tự.',
             'invalid_credentials'          => 'Email hoặc mật khẩu chưa đúng.',
             'email_not_confirmed'          => 'Vui lòng xác nhận email trước khi đăng nhập.',
             'signup_disabled'              => 'Đăng ký đang bị tắt. Hãy liên hệ Ban Điều Hành.',
